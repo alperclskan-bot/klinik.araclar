@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dil ve konuşma muayene aracı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F0EC; --paper:#FFFFFF; --ink:#2A221D; --muted:#6B6058; --line:#DDD4CB;
+  --accent:#8A4B2A; --accent-soft:#F3E4DA; --met:#2E7D5B; --met-soft:#DDF0E6;
+  --warn:#9A6212; --warn-soft:#F7EBD6; --sev:#962D2D; --sev-soft:#F5DEDC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1613; --paper:#231E1A; --ink:#EDE6E0; --muted:#ABA097; --line:#3A322C;
+    --accent:#E0A27E; --accent-soft:#3A2A20; --met:#6CC59A; --met-soft:#173328;
+    --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1613; --paper:#231E1A; --ink:#EDE6E0; --muted:#ABA097; --line:#3A322C;
+  --accent:#E0A27E; --accent-soft:#3A2A20; --met:#6CC59A; --met-soft:#173328;
+  --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:20px 16px 150px}
+header h1{font-size:1.65rem;line-height:1.2;margin:8px 0 6px;letter-spacing:-0.01em}
+header p{color:var(--muted);margin:0 0 4px;max-width:62ch}
+section{margin-top:28px}
+.step{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--paper);
+  display:grid;place-items:center;font-weight:700;font-size:.95rem;transform:translateY(5px)}
+.step h2{font-size:1.2rem;margin:0}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 12px 42px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.switch{display:flex;align-items:center;gap:12px;margin-top:14px;font:inherit;font-size:.95rem;font-weight:700;
+  color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer}
+.switch .track{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.switch[aria-pressed="true"] .track{background:var(--accent)}
+.switch[aria-pressed="true"] .track::after{transform:translateX(18px)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:.9rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 12px;border-radius:999px;cursor:pointer;min-height:42px;text-align:left}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.frow{padding:14px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow h3{margin:0 0 8px;font-size:1rem}
+.ghint{font-size:.87rem;color:var(--muted);margin:-2px 0 10px}
+.gsel{font-size:.9rem;margin:10px 0 0;padding:9px 12px;border-radius:9px;background:var(--accent-soft);border-left:3px solid var(--accent)}
+.gsel:empty{display:none}
+body.noguide .ghint, body.noguide .gsel{display:none}
+.inline{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inline label{font-weight:700;font-size:.95rem}
+input[type=number]{font:inherit;width:5.5em;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.small{font-size:.87rem;color:var(--muted)}
+.drow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.drow label{font-weight:700;font-size:.95rem;min-width:11em}
+
+/* expectation card */
+.expect{padding:14px;border-top:1px solid var(--line);background:var(--accent-soft)}
+.expect:empty{display:none}
+.expect h3{margin:0 0 8px;font-size:1rem}
+.expect dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.92rem}
+.expect dt{font-weight:700}
+.expect dd{margin:0}
+
+.verdict{padding:16px;border-bottom:1px solid var(--line)}
+.dx{margin-top:10px}
+.dx div{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.dx .c{font-weight:700;font-size:1.35rem;min-width:3.8em}
+.dx .t{font-weight:700}
+.vname{font-size:1.05rem;font-weight:700}
+.map{margin-top:12px;font-size:.93rem;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
+.map div+div{margin-top:3px}
+.map .k{color:var(--muted)}
+.flags{padding:6px 16px 14px}
+.flag{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.94rem;border-left:4px solid}
+.flag.w{background:var(--warn-soft);border-color:var(--warn)}
+.flag.s{background:var(--sev-soft);border-color:var(--sev)}
+.flag.i{background:var(--accent-soft);border-color:var(--accent)}
+textarea{display:block;width:calc(100% - 32px);margin:14px 16px 0;min-height:200px;font:inherit;font-size:.93rem;line-height:1.55;
+  padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px 16px}
+.btn{font:inherit;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar-tags{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.bt{font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
+.bt.ok{background:var(--met-soft);color:var(--met)}
+.bt.mid{background:var(--warn-soft);color:var(--warn)}
+.bt.bad{background:var(--sev-soft);color:var(--sev)}
+.bar a{font-weight:700;color:var(--accent);text-decoration:none;font-size:.92rem;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .bar,.actions,.switch,.seg button:not([aria-pressed="true"]){display:none!important}
+  body{background:#fff;color:#000} main{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Dil ve konuşma muayene aracı</h1>
+  <p>Dil gecikmesi, konuşma sesi bozukluğu ve kekemelik ayrımını; işitme, bilişsel düzey ve otizm gibi dışlanması gereken durumlarla birlikte yapar. Sonuçta kurul epikrizine aktarılabilecek bir metin oluşur.</p>
+  <p class="small">Hasta kimliği istenmez, girilen hiçbir veri kaydedilmez.</p>
+  <button type="button" class="switch" id="guideSw" aria-pressed="true"><span class="track" aria-hidden="true"></span>Yönlendirmeleri göster</button>
+  <noscript><div class="flag s" style="margin-top:14px">Bu görüntüleyici aracın çalışması için gereken JavaScript'i çalıştırmıyor. Dosyayı Chrome gibi bir tarayıcıda açın ya da aracın linkini kullanın.</div></noscript>
+</header>
+
+<section>
+  <div class="step"><span class="n">1</span><h2>Yaş</h2></div>
+  <div class="panel">
+    <div class="frow"><div class="inline">
+      <label for="ageY">Yıl</label><input type="number" id="ageY" min="0" max="18" inputmode="numeric">
+      <label for="ageM">Ay</label><input type="number" id="ageM" min="0" max="11" inputmode="numeric">
+    </div></div>
+    <div class="expect" id="expect"></div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">2</span><h2>Dışlanması gerekenler</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>İşitme değerlendirmesi</h3>
+      <p class="ghint">Dil ve konuşma gecikmesi olan her çocukta odyolojik değerlendirme (yaşa göre odyometri, timpanometri ya da BERA) yapılmalı.</p>
+      <div class="seg" id="hear">
+        <button type="button" data-v="ok" aria-pressed="false">Normal</button>
+        <button type="button" data-v="no" aria-pressed="false">Yapılmadı</button>
+        <button type="button" data-v="loss" aria-pressed="false">İşitme kaybı var</button>
+      </div>
+    </div>
+    <div class="frow">
+      <h3>Öyküde</h3>
+      <div class="seg" id="hx"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">3</span><h2>Denver II</h2></div>
+  <p class="hint">Gelişim yaşlarını ay olarak girin. Dil alanının diğer alanlarla karşılaştırması, gecikmenin dile özgü mü yoksa genel mi olduğunu gösterir. 6 yaş üstünde boş bırakın.</p>
+  <div class="panel"><div class="frow">
+    <div class="drow"><label for="dnDL">Dil</label><input type="number" id="dnDL" min="0" max="216" inputmode="numeric"><span class="small" id="dnDLt"></span></div>
+    <div class="drow"><label for="dnIM">İnce motor-uyumsal</label><input type="number" id="dnIM" min="0" max="216" inputmode="numeric"><span class="small" id="dnIMt"></span></div>
+    <div class="drow"><label for="dnKS">Kişisel-sosyal</label><input type="number" id="dnKS" min="0" max="216" inputmode="numeric"><span class="small" id="dnKSt"></span></div>
+    <div class="drow"><label for="dnKM">Kaba motor</label><input type="number" id="dnKM" min="0" max="216" inputmode="numeric"><span class="small" id="dnKMt"></span></div>
+    <p class="small" id="dnTxt" style="margin:6px 0 0"></p>
+  </div></div>
+</section>
+
+<section>
+  <div class="step"><span class="n">4</span><h2>Dil</h2></div>
+  <p class="hint">Yaşa göre beklentiyi 1. adımdaki kutuda görebilirsiniz.</p>
+  <div class="panel">
+    <div class="frow">
+      <h3>Alıcı dil (anlama)</h3>
+      <p class="ghint">Yönergeleri jest olmadan anlama, nesne ve resim gösterme, soruları anlama.</p>
+      <div class="seg" id="rec">
+        <button type="button" data-v="0" aria-pressed="false">Yaşına uygun</button>
+        <button type="button" data-v="1" aria-pressed="false">Hafif geride</button>
+        <button type="button" data-v="2" aria-pressed="false">Belirgin geride</button>
+      </div>
+    </div>
+    <div class="frow">
+      <h3>İfade edici dil (konuşma)</h3>
+      <p class="ghint">Kelime sayısı, kelime birleştirme, cümle uzunluğu ve dilbilgisi.</p>
+      <div class="seg" id="exp">
+        <button type="button" data-v="0" aria-pressed="false">Yaşına uygun</button>
+        <button type="button" data-v="1" aria-pressed="false">Hafif geride</button>
+        <button type="button" data-v="2" aria-pressed="false">Belirgin geride</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">5</span><h2>Konuşma sesi</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Yabancılarca anlaşılırlık</h3>
+      <p class="ghint">Çocuğu tanımayan birinin ne kadarını anladığı. Beklenti: 2 yaşta yaklaşık yarısı, 3 yaşta dörtte üçü, 4 yaştan itibaren neredeyse tamamı.</p>
+      <div class="seg" id="intel">
+        <button type="button" data-v="0" aria-pressed="false">Neredeyse tamamı</button>
+        <button type="button" data-v="1" aria-pressed="false">Çoğu (yaklaşık %75)</button>
+        <button type="button" data-v="2" aria-pressed="false">Yarı yarıya</button>
+        <button type="button" data-v="3" aria-pressed="false">Çoğunlukla anlaşılmıyor</button>
+      </div>
+    </div>
+    <div class="frow">
+      <h3>Ses hataları</h3>
+      <p class="ghint">Türkçede /r/ en son kazanılan ses; 5–6 yaşa kadar /r/ ve /s, ş, z/ hataları yaşa uygun olabilir. Ses atlama, sesin yerine başka ses koyma ve bozuk sesletim yaşa göre değerlendirilir.</p>
+      <div class="seg" id="snd">
+        <button type="button" data-v="0" aria-pressed="false">Yok ya da yaşa uygun</button>
+        <button type="button" data-v="1" aria-pressed="false">Yaşa uygun olmayan hatalar var</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">6</span><h2>Akıcılık</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Gözlenen takılmalar</h3>
+      <p class="ghint">İlk üçü kekemeliğe özgüdür. Tüm kelime ya da söz öbeği tekrarı 2–5 yaşta gerginlik olmadan görülüyorsa gelişimsel akıcısızlık olabilir.</p>
+      <div class="seg" id="flu"></div>
+    </div>
+    <div class="frow">
+      <h3>Süre</h3>
+      <div class="seg" id="dur">
+        <button type="button" data-v="a" aria-pressed="false">3 aydan kısa</button>
+        <button type="button" data-v="b" aria-pressed="false">3–6 ay</button>
+        <button type="button" data-v="c" aria-pressed="false">6 aydan uzun</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">7</span><h2>Sosyal iletişim</h2></div>
+  <p class="hint">Dil gecikmesi olan çocukta otizmi düşündüren bulgular. Hiçbiri yoksa boş bırakın.</p>
+  <div class="panel"><div class="frow"><div class="seg" id="soc"></div></div></div>
+</section>
+
+<section id="result">
+  <div class="step"><span class="n">8</span><h2>Değerlendirme</h2></div>
+  <div class="panel">
+    <div class="verdict">
+      <div class="vname" id="vName">Bulguları girdikçe sonuç burada oluşur.</div>
+      <div class="dx" id="dx"></div>
+      <div class="map" id="vMap" hidden></div>
+    </div>
+    <div class="flags" id="flags"></div>
+    <textarea id="epi" aria-label="Epikriz metni"></textarea>
+    <div class="actions">
+      <button class="btn" type="button" id="copy">Metni kopyala</button>
+      <button class="btn ghost" type="button" id="print">Yazdır</button>
+      <button class="btn ghost" type="button" id="reset">Formu temizle</button>
+    </div>
+  </div>
+  <p class="note">Klinik karar desteği içindir. Tanı adları ICD-10'a dayanır. Kilometre taşları ve anlaşılırlık beklentileri yaklaşık değerlerdir; çocuklar arasında doğal farklılık vardır.</p>
+</section>
+</main>
+
+<div class="bar" role="status" aria-live="polite">
+  <div class="bar-in">
+    <div class="bar-tags" id="bTags"></div>
+    <a href="#result">Sonuç</a>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const tl=x=>x.toLocaleLowerCase("tr");
+const HX=[["bil","İki dilli ortam"],["env","Yetersiz uyaran ya da aşırı ekran maruziyeti"],["reg","Kazanılmış dilin kaybı (gerileme)"],["sel","Bazı ortamlarda konuşup bazılarında hiç konuşmama"],["fam","Ailede dil ya da konuşma sorunu"]];
+const FLU=[["rep","Ses ya da hece tekrarı (b-b-bebek)",1],["pro","Ses uzatma (mmmama)",1],["blk","Blok (sesin çıkmaması, takılıp kalma)",1],["wrd","Tüm kelime ya da söz öbeği tekrarı",0],["sec","Eşlik eden davranış (göz kırpma, yüz gerginliği, kaçınma)",0]];
+const SOC=[["name","İsmine yanıt zayıf"],["point","İşaret ederek gösterme yok"],["jnt","Ortak dikkat yok"],["eye","Göz teması zayıf"],["echo","Ekolali ya da ezber kalıplar"],["ges","Jest ve mimikle telafi etmiyor"]];
+const EXP=[
+ [15,"12 ay","Adına döner, 'hayır'ı ve birkaç tanıdık kelimeyi anlar.","1–3 anlamlı kelime (anne, baba gibi); işaret ederek ister."],
+ [21,"18 ay","Jest olmadan tek adımlı basit yönergeleri anlar; birkaç beden bölümünü gösterir.","En az 10–20 kelime; çok az kelimesi olması uyarıcıdır."],
+ [30,"24 ay","İki adımlı basit yönergeleri anlar; resimde nesneleri gösterir.","En az 50 kelime ve iki kelime birleştirme ('anne gel'). Bunlar yoksa geç konuşma kabul edilir."],
+ [42,"3 yaş","Ne, kim, nerede sorularını ve büyük-küçük gibi kavramları anlar.","3–4 kelimelik cümleler; yabancılar konuşmasının çoğunu anlar."],
+ [54,"4 yaş","Neden sorularını ve üç adımlı yönergeleri anlar.","4–5 kelime ve üzeri cümleler, olay anlatır; konuşması neredeyse tamamen anlaşılır."],
+ [999,"5 yaş ve üstü","Hikâye ve karmaşık cümleleri anlar.","Karmaşık cümleler kurar, hikâye anlatır; dilbilgisi büyük ölçüde doğru."]
+];
+const LVL=["yaşına uygun","hafif geride","belirgin geride"];
+const INT=["neredeyse tamamen","çoğunlukla (yaklaşık %75)","yarı yarıya","çoğunlukla anlaşılmaz"];
+const DXN={"F80.0":"Özel konuşma artikülasyon bozukluğu","F80.1":"İfade edici dil bozukluğu","F80.2":"Alıcı dil bozukluğu","F98.5":"Kekemelik","F94.0":"Seçici mutizm"};
+const KURUL={"F80.0":"F80.0 Özel konuşma artikülasyon bozukluğu","F80.1":"F80.8 Konuşma ve dile ait diğer gelişimsel bozukluklar","F80.2":"F80.8 Konuşma ve dile ait diğer gelişimsel bozukluklar","F98.5":"F98.5 Kekemelik"};
+
+const S={hear:null,rec:null,exp:null,intel:null,snd:null,dur:null,hx:new Set(),flu:new Set(),soc:new Set()};
+
+function setGuide(on){$("guideSw").setAttribute("aria-pressed",on?"true":"false");document.body.classList.toggle("noguide",!on);
+  try{localStorage.setItem("dkGuide",on?"1":"0");}catch(e){}}
+let gOn=true;try{if(localStorage.getItem("dkGuide")==="0")gOn=false;}catch(e){}
+setGuide(gOn);
+$("guideSw").onclick=()=>setGuide($("guideSw").getAttribute("aria-pressed")!=="true");
+
+function single(id,key){
+  const g=$(id);
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,same=S[key]===v;S[key]=same?null:v;
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",(!same&&x===b)?"true":"false"));
+    update();
+  });
+}
+function chips(id,list,set){
+  list.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k)?"true":"false");update();};
+    $(id).appendChild(b);});
+}
+["hear","rec","exp","intel","snd","dur"].forEach(k=>single(k,k));
+chips("hx",HX,S.hx);chips("flu",FLU,S.flu);chips("soc",SOC,S.soc);
+const NUMS=["ageY","ageM","dnDL","dnIM","dnKS","dnKM"];
+NUMS.forEach(id=>$(id).oninput=update);
+
+function ageMonths(){const y=parseFloat($("ageY").value),m=parseFloat($("ageM").value);
+  if(isNaN(y)&&isNaN(m))return NaN;return (isNaN(y)?0:y)*12+(isNaN(m)?0:m);}
+function ageText(am){const y=Math.floor(am/12),m=Math.round(am%12);return y?(m?`${y} yaş ${m} aylık`:`${y} yaşındaki`):`${m} aylık`;}
+function gb(id,am){const v=parseFloat($(id).value);return (am>0&&!isNaN(v)&&v>=0)?Math.round(v/am*100):null;}
+const n=v=>v===null?null:parseInt(v,10);
+
+function update(){
+  const am=ageMonths();
+  /* expectation card */
+  if(!isNaN(am)&&am>=9){
+    const e=EXP.find(r=>am<r[0]);
+    $("expect").innerHTML=`<h3>Yaşa göre beklenti (${e[1]} civarı)</h3><dl><dt>Anlama</dt><dd>${e[2]}</dd><dt>Konuşma</dt><dd>${e[3]}</dd></dl>`;
+  } else $("expect").innerHTML="";
+
+  /* denver */
+  const G={dl:gb("dnDL",am),im:gb("dnIM",am),ks:gb("dnKS",am),km:gb("dnKM",am)};
+  [["dnDLt","dl"],["dnIMt","im"],["dnKSt","ks"],["dnKMt","km"]].forEach(([id,k])=>$(id).textContent=G[k]===null?"":`GB ${G[k]}`);
+  const global=G.dl!==null&&G.im!==null&&G.im<70;
+  const specific=G.dl!==null&&G.im!==null&&G.im>=70&&G.dl<=G.im-20;
+  $("dnTxt").textContent=isNaN(am)&&$("dnDL").value?"Gelişim bölümü için 1. adımda yaşı girin.":
+    global?"Dil dışı alanlar da gecikmiş: gecikme genel görünüyor.":
+    specific?"Dil alanı, ince motor-uyumsal alana göre belirgin geride: gecikme dile özgü görünüyor.":"";
+
+  const rec=n(S.rec),exp=n(S.exp),intel=n(S.intel),snd=n(S.snd);
+  const hearLoss=S.hear==="loss";
+  const lang=(rec!==null&&rec>=1)||(exp!==null&&exp>=1);
+  const socN=S.soc.size;
+  const expIntel=isNaN(am)||am<24?null:am<36?2:am<48?1:0;
+  const lowIntel=intel!==null&&expIntel!==null&&intel>expIntel;
+  const artic=lowIntel||snd===1;
+  const core=FLU.filter(f=>f[2]&&S.flu.has(f[0])).length;
+  const stut=core>0&&(S.dur==="b"||S.dur==="c");
+
+  /* diagnoses */
+  const dx=[];const notes=[];
+  if(lang){
+    if(hearLoss) notes.push("Dil gecikmesi işitme kaybıyla açıklanabilir; gelişimsel dil bozukluğu tanısı konmaz.");
+    else if(global) notes.push("Dil gecikmesi genel gelişim düzeyiyle uyumlu; dile özgü bir bozukluk tanısı konmaz. Zihinsel yetersizlik düzey aracıyla değerlendirin.");
+    else if(!isNaN(am)&&am<24) notes.push("2 yaş altında dil bozukluğu tanısı konmaz; geç konuşan çocuk olarak izlem ve erken destek önerilir.");
+    else if(socN>=2) notes.push("Sosyal iletişim bulguları otizmi düşündürüyor; dil gecikmesi otizmin parçası olabilir. Önce otizm muayene aracıyla değerlendirin.");
+    else dx.push(rec>=1?"F80.2":"F80.1");
+  }
+  if(artic&&!hearLoss&&!global){
+    if(!lang) dx.push("F80.0");
+    else notes.push("Konuşma sesi sorunu dil bozukluğuna eşlik ediyor; ayrı artikülasyon tanısı yerine dil bozukluğunun parçası olarak değerlendirilir.");
+  }
+  if(stut) dx.push("F98.5");
+  else if(core>0&&S.dur==="a") notes.push("Kekemeliğe özgü takılmalar var, ancak süre 3 aydan kısa; tanı için izlem gerekir.");
+  else if(core>0&&!S.dur) notes.push("Kekemelik tanısı için takılmaların süresini seçin.");
+  else if(core===0&&S.flu.has("wrd")) notes.push("Yalnızca tüm kelime ya da söz öbeği tekrarı var: gelişimsel akıcısızlık ile uyumlu, kekemelik değil.");
+  if(S.hx.has("sel")) dx.push("F94.0");
+
+  $("vName").textContent=dx.length?"Tanı önerisi":(notes.length?"Değerlendirme notu":"Bulguları girdikçe sonuç burada oluşur.");
+  $("dx").innerHTML=dx.map(c=>`<div><span class="c">${c}</span><span class="t">${DXN[c]}</span></div>`).join("")+
+    notes.map(t=>`<div class="small" style="display:block">${t}</div>`).join("");
+
+  /* kurul */
+  const rep=[...new Set(dx.filter(c=>KURUL[c]).map(c=>KURUL[c]))];
+  const mp=$("vMap");
+  if(rep.length){
+    mp.hidden=false;
+    mp.innerHTML=`<div><span class="k">Rapor tanısı:</span> ${rep.join("; ")}</div>`+
+      `<div><span class="k">Alan:</span> Dil-Konuşma-İletişim Gelişimi Alanı</div>`+
+      `<div><span class="k">Düzey:</span> Özel Gereksinimi Vardır (%20–39)</div>`+
+      `<div><span class="k">Belirti/Bulgu:</span> Konuşmada güçlük</div>`+
+      (dx.includes("F94.0")?`<div class="k">Seçici mutizm kurul listenizde yer almıyor.</div>`:"");
+  } else if(dx.includes("F94.0")){mp.hidden=false;mp.innerHTML=`<div>Seçici mutizm kurul listenizde yer almıyor.</div>`;}
+  else mp.hidden=true;
+
+  /* flags */
+  const fl=[];
+  const any=lang||artic||core>0||S.flu.size>0;
+  if(any&&S.hear!=="ok"&&S.hear!=="loss")
+    fl.push(["s","İşitme değerlendirmesi yapılmamış ya da işaretlenmemiş. Dil ve konuşma sorunu olan her çocukta tanıdan önce odyolojik değerlendirme gerekir."]);
+  if(S.hx.has("reg"))
+    fl.push(["s","Daha önce kazanılmış dilin kaybı: otizmde gerileme, Landau-Kleffner sendromu ve diğer nörolojik nedenler için EEG ve çocuk nörolojisi değerlendirmesi gerekir."]);
+  if(socN>=2&&!lang)
+    fl.push(["w","Sosyal iletişim bulguları otizmi düşündürüyor. Otizm muayene aracıyla değerlendirin."]);
+  if(socN===1)
+    fl.push(["i","Tek bir sosyal iletişim bulgusu var; izlemde yeniden değerlendirin."]);
+  if(S.hx.has("bil")&&lang)
+    fl.push(["w","İki dilli çocukta yalnızca Türkçedeki gecikme dil bozukluğu anlamına gelmez. Her iki dildeki gelişimi sorun; ana dilinde de gecikme varsa dil bozukluğu düşünülür."]);
+  if(S.hx.has("env")&&lang)
+    fl.push(["w","Çevresel etkenler dil gecikmesine katkıda bulunabilir. Uyaranın artırılıp ekranın sınırlanmasından birkaç ay sonra yeniden değerlendirme, kalıcı bir bozukluğu ayırt etmeye yardımcı olur."]);
+  if(lang&&!isNaN(am)&&am>=24&&am<36&&rec===0)
+    fl.push(["i","Alıcı dili yaşına uygun geç konuşanların önemli bir kısmı 3–4 yaşına kadar yaşıtlarını yakalar; alıcı dil gecikmesi eşlik ediyorsa kalıcılık riski daha yüksektir."]);
+  if(G.km!==null&&G.km<70&&(G.im===null||G.im>=70))
+    fl.push(["i",`Kaba motor alanında da gecikme var (GB ${G.km}); motor değerlendirme düşünülebilir.`]);
+  if(!isNaN(am)&&am>72&&G.dl!==null)
+    fl.push(["w","Denver II 6 yaşa kadar normludur; bu yaşta hesaplanan gelişim bölümü yalnızca kaba bir tahmindir."]);
+  if(stut){
+    const r=[];if(S.dur==="c")r.push("6 aydan uzun süre");if(S.flu.has("sec"))r.push("eşlik eden davranışlar");if(S.hx.has("fam"))r.push("ailede konuşma sorunu");if(!isNaN(am)&&am>=42)r.push("3,5 yaştan sonra başlangıç ya da devam");
+    if(r.length)fl.push(["w",`Kekemeliğin kalıcı olma riskini artıran etkenler: ${r.join(", ")}. Dil konuşma terapistine yönlendirme önerilir.`]);
+  }
+  if(S.hx.has("sel"))
+    fl.push(["i","Bazı ortamlarda hiç konuşmama seçici mutizmi düşündürür. Bu bir dil bozukluğu değil, anksiyete temelli bir durumdur; eşlik eden dil sorunları yine de değerlendirilmeli."]);
+  if(dx.length&&!S.hear)
+    fl.push(["i","İşitme durumu işaretlenmedi."]);
+  $("flags").innerHTML=fl.map(f=>`<div class="flag ${f[0]}">${f[1]}</div>`).join("");
+
+  /* bar */
+  const tag=(t,cls)=>`<span class="bt ${cls}">${t}</span>`;
+  const lc=v=>v===null?"":v===0?"ok":v===1?"mid":"bad";
+  $("bTags").innerHTML=
+    tag("Anlama",lc(rec))+tag("Konuşma",lc(exp))+
+    tag("Ses",intel===null&&snd===null?"":artic?"bad":"ok")+
+    tag("Akıcılık",S.flu.size===0?"":stut?"bad":core>0?"mid":"ok")+
+    tag("Sosyal",socN===0?"":socN>=2?"bad":"mid")+
+    (S.hear?tag("İşitme",S.hear==="ok"?"ok":S.hear==="loss"?"bad":"mid"):"");
+
+  $("epi").value=epikriz(am,G,rec,exp,intel,snd,core,stut,dx,notes);
+}
+
+function epikriz(am,G,rec,exp,intel,snd,core,stut,dx,notes){
+  const p=[];
+  const has=rec!==null||exp!==null||intel!==null||snd!==null||S.flu.size||G.dl!==null;
+  if(!has)return"";
+  if(!isNaN(am))p.push(`${ageText(am)} olgunun dil ve konuşma değerlendirmesi yapıldı.`);
+  if(S.hear==="ok")p.push("İşitme değerlendirmesi normaldir.");
+  else if(S.hear==="loss")p.push("İşitme kaybı saptanmıştır.");
+  else if(S.hear==="no")p.push("İşitme değerlendirmesi henüz yapılmamıştır.");
+  const hx=HX.filter(([k])=>S.hx.has(k)).map(([,t])=>tl(t));
+  if(hx.length)p.push(`Öyküde ${hx.join(", ")} mevcuttur.`);
+  const d=[["dil",G.dl,"dnDL"],["ince motor-uyumsal",G.im,"dnIM"],["kişisel-sosyal",G.ks,"dnKS"],["kaba motor",G.km,"dnKM"]].filter(x=>x[1]!==null).map(x=>`${x[0]} ${$(x[2]).value} ay`);
+  if(d.length)p.push(`Denver II'de ${d.join(", ")} düzeyinde bulundu.`);
+  const l=[];if(rec!==null)l.push(`alıcı dil ${LVL[rec]}`);if(exp!==null)l.push(`ifade edici dil ${LVL[exp]}`);
+  if(l.length)p.push(`Klinik değerlendirmede ${l.join(", ")} olarak değerlendirildi.`);
+  if(intel!==null)p.push(`Konuşması yabancılarca ${INT[intel]} anlaşılmaktadır.`);
+  if(snd===1)p.push("Yaşa uygun olmayan ses hataları mevcuttur.");
+  if(S.flu.size){
+    const f=FLU.filter(([k])=>S.flu.has(k)).map(([,t])=>tl(t.replace(/ \(.*\)/,"")));
+    const dur={a:"3 aydan kısa",b:"3–6 ay",c:"6 aydan uzun"}[S.dur];
+    p.push(`Konuşmada ${f.join(", ")} gözlendi${dur?`; süre ${dur}`:""}.`);
+  }
+  if(S.soc.size)p.push(`Sosyal iletişimde ${SOC.filter(([k])=>S.soc.has(k)).map(([,t])=>tl(t)).join(", ")} dikkati çekti.`);
+  else if(rec!==null||exp!==null)p.push("Sosyal iletişimde otizmi düşündüren bulgu saptanmadı.");
+  if(dx.length)p.push(`Bulgular ${dx.map(c=>`${c} ${DXN[c]}`).join(", ")} ile uyumludur.`);
+  notes.forEach(t=>p.push(t));
+  return p.join(" ");
+}
+
+$("copy").onclick=async()=>{const t=$("epi").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Kopyalandı";}
+  catch(e){$("epi").select();try{document.execCommand("copy");}catch(_){}$("copy").textContent="Metin seçildi";}
+  setTimeout(()=>$("copy").textContent="Metni kopyala",1600);};
+$("print").onclick=()=>window.print();
+$("reset").onclick=()=>{
+  ["hear","rec","exp","intel","snd","dur"].forEach(k=>S[k]=null);S.hx.clear();S.flu.clear();S.soc.clear();
+  document.querySelectorAll('main [aria-pressed="true"]:not(#guideSw)').forEach(b=>b.setAttribute("aria-pressed","false"));
+  NUMS.forEach(id=>$(id).value="");update();window.scrollTo({top:0});};
+update();
+</script>
+</body>
+</html>
