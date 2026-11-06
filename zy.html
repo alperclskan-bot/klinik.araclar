@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Zekâ testi ve uyum işlevselliğine göre zihinsel yetersizlik düzeyi için klinik karar destek aracı.">
+<title>Zihinsel yetersizlik düzey aracı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F5; --paper:#FFFFFF; --ink:#1E2433; --muted:#5A6175; --line:#D0D5E2;
+  --accent:#3D4A8C; --accent-soft:#E1E5F4; --met:#2E7D5B; --met-soft:#DDF0E6;
+  --warn:#9A6212; --warn-soft:#F7EBD6; --sev:#962D2D; --sev-soft:#F5DEDC;
+  --l0:#DDEFE6; --l1:#E9F0D8; --l2:#F6EBCF; --l3:#F5DDC6; --l4:#F1CFC7; --l5:#E6C2CF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161F; --paper:#1B1F2B; --ink:#E5E8F0; --muted:#9CA3B8; --line:#30364A;
+    --accent:#9AA6E6; --accent-soft:#252B45; --met:#6CC59A; --met-soft:#173328;
+    --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+    --l0:#1E3329; --l1:#2B3320; --l2:#3A3220; --l3:#3D2C20; --l4:#40241F; --l5:#3A2130;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161F; --paper:#1B1F2B; --ink:#E5E8F0; --muted:#9CA3B8; --line:#30364A;
+  --accent:#9AA6E6; --accent-soft:#252B45; --met:#6CC59A; --met-soft:#173328;
+  --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+  --l0:#1E3329; --l1:#2B3320; --l2:#3A3220; --l3:#3D2C20; --l4:#40241F; --l5:#3A2130;
+}
+*,*::before,*::after{box-sizing:inherit}
+.back{display:inline-block;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none;padding:6px 0;min-height:44px;line-height:32px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:20px 16px 150px}
+header h1{font-size:1.65rem;line-height:1.2;margin:8px 0 6px;letter-spacing:-0.01em}
+header p{color:var(--muted);margin:0 0 4px;max-width:62ch}
+section{margin-top:28px}
+.step{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--paper);
+  display:grid;place-items:center;font-weight:700;font-size:.95rem;transform:translateY(5px)}
+.step h2{font-size:1.2rem;margin:0}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 12px 42px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.switch{display:flex;align-items:center;gap:12px;margin-top:14px;font:inherit;font-size:.95rem;font-weight:700;
+  color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer}
+.switch .track{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.switch[aria-pressed="true"] .track{background:var(--accent)}
+.switch[aria-pressed="true"] .track::after{transform:translateX(18px)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:.9rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 12px;border-radius:999px;cursor:pointer;min-height:42px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.frow{padding:14px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow h3{margin:0 0 8px;font-size:1rem}
+.ghint{font-size:.87rem;color:var(--muted);margin:-2px 0 10px}
+.gsel{font-size:.9rem;margin:10px 0 0;padding:9px 12px;border-radius:9px;background:var(--accent-soft);border-left:3px solid var(--accent)}
+.gsel:empty{display:none}
+body.noguide .ghint, body.noguide .gsel{display:none}
+.inline{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inline label{font-weight:700;font-size:.95rem}
+input[type=text]{font:inherit;width:9em;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+input[type=number]{font:inherit;width:6.5em;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.small{font-size:.87rem;color:var(--muted)}
+.calc{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg)}
+.calc .inline{margin-top:6px}
+
+/* ladder */
+.ladder{padding:18px 16px 12px;border-bottom:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.mk{height:22px;display:flex;align-items:flex-end;justify-content:center;font-size:.75rem;font-weight:700;color:var(--accent)}
+.mk.b{align-items:flex-start;color:var(--warn)}
+.cell{height:40px;border-radius:8px;display:grid;place-items:center;font-size:.78rem;font-weight:700;color:var(--ink);
+  border:2px solid transparent;text-align:center;line-height:1.1;padding:0 2px}
+.cell:nth-child(1){background:var(--l0)}.cell:nth-child(2){background:var(--l1)}.cell:nth-child(3){background:var(--l2)}
+.cell:nth-child(4){background:var(--l3)}.cell:nth-child(5){background:var(--l4)}.cell:nth-child(6){background:var(--l5)}
+.cell.on{border-color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.legend b{color:var(--accent)} .legend b.u{color:var(--warn)}
+
+.verdict{padding:16px;border-bottom:1px solid var(--line)}
+.code{font-size:2.2rem;font-weight:700;line-height:1;letter-spacing:-0.02em}
+.vname{font-size:1.1rem;font-weight:700;margin-top:6px}
+.vwhy{color:var(--muted);margin-top:6px;font-size:.95rem}
+.map{margin-top:12px;font-size:.93rem;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
+.map div+div{margin-top:3px}
+.map .k{color:var(--muted)}
+.choose{margin-top:12px;padding:12px;border-radius:10px;background:var(--warn-soft)}
+.choose p{margin:0 0 8px;font-size:.93rem;font-weight:700}
+.flags{padding:6px 16px 14px}
+.flag{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.94rem;border-left:4px solid}
+.flag.w{background:var(--warn-soft);border-color:var(--warn)}
+.flag.s{background:var(--sev-soft);border-color:var(--sev)}
+.flag.i{background:var(--accent-soft);border-color:var(--accent)}
+textarea{display:block;width:calc(100% - 32px);margin:14px 16px 0;min-height:200px;font:inherit;font-size:.93rem;line-height:1.55;
+  padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px 16px}
+.btn{font:inherit;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-code{font-weight:700;font-size:1.2rem;min-width:4.4em}
+.bar-tags{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.bt{font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.bt.u{background:var(--warn-soft);color:var(--warn)}
+.bar a{font-weight:700;color:var(--accent);text-decoration:none;font-size:.92rem;white-space:nowrap}
+@media (max-width:420px){.cell{font-size:.68rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .bar,.actions,.switch,.back,.seg button:not([aria-pressed="true"]){display:none!important}
+  body{background:#fff;color:#000} main{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="index.html">Tüm araçlar</a>
+  <h1>Zihinsel yetersizlik düzey aracı</h1>
+  <p>Zekâ testi ve uyum işlevselliğini birlikte değerlendirerek sınır zihinsel işlevsellik, hafif, orta, ağır ve derin zihinsel yetersizlik ayrımını yapar. Sonuçta kurul epikrizine aktarılabilecek bir metin oluşur.</p>
+  <p class="small">Hasta kimliği istenmez, girilen hiçbir veri kaydedilmez.</p>
+  <button type="button" class="switch" id="guideSw" aria-pressed="true"><span class="track" aria-hidden="true"></span>Yönlendirmeleri göster</button>
+  <noscript><div class="flag s" style="margin-top:14px">Bu görüntüleyici aracın çalışması için gereken JavaScript'i çalıştırmıyor. Dosyayı Chrome gibi bir tarayıcıda açın ya da aracın linkini kullanın.</div></noscript>
+</header>
+
+<section>
+  <div class="step"><span class="n">1</span><h2>Yaş</h2></div>
+  <div class="panel"><div class="frow">
+    <div class="inline">
+      <label for="ageY">Yıl</label><input type="number" id="ageY" min="0" max="18" inputmode="numeric">
+      <label for="ageM">Ay</label><input type="number" id="ageM" min="0" max="11" inputmode="numeric">
+    </div>
+    <p class="gsel" id="g_age"></p>
+  </div></div>
+</section>
+
+<section>
+  <div class="step"><span class="n">2</span><h2>Bilişsel değerlendirme</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Kullanılan test</h3>
+      <div class="seg" id="test">
+        <button type="button" data-v="kp" aria-pressed="false">Kent EGY / Porteus</button>
+        <button type="button" data-v="w4" aria-pressed="false">WISC-IV</button>
+        <button type="button" data-v="wr" aria-pressed="false">WISC-R</button>
+        <button type="button" data-v="sb" aria-pressed="false">Stanford-Binet</button>
+        <button type="button" data-v="leiter" aria-pressed="false">Leiter (sözel olmayan)</button>
+        <button type="button" data-v="dn" aria-pressed="false">Denver II</button>
+        <button type="button" data-v="other" aria-pressed="false">Diğer</button>
+        <button type="button" data-v="none" aria-pressed="false">Test yapılamadı</button>
+      </div>
+      <p class="gsel" id="g_test"></p>
+    </div>
+    <div class="frow" id="w4Row" hidden>
+      <div class="inline" style="margin-bottom:8px"><label for="w4a">Sözel Kavrama İndeksi</label><input type="number" id="w4a" min="40" max="160" inputmode="numeric"></div>
+      <div class="inline" style="margin-bottom:8px"><label for="w4b">Algısal Akıl Yürütme İndeksi</label><input type="number" id="w4b" min="40" max="160" inputmode="numeric"></div>
+      <div class="inline" style="margin-bottom:8px"><label for="w4c">Çalışma Belleği İndeksi</label><input type="number" id="w4c" min="40" max="160" inputmode="numeric"></div>
+      <div class="inline" style="margin-bottom:8px"><label for="w4d">İşlem Hızı İndeksi</label><input type="number" id="w4d" min="40" max="160" inputmode="numeric"></div>
+      <div class="small" id="w4Txt"></div>
+    </div>
+    <div class="frow" id="wrRow" hidden>
+      <div class="inline" style="margin-bottom:8px"><label for="wra">Sözel IQ</label><input type="number" id="wra" min="40" max="160" inputmode="numeric"></div>
+      <div class="inline" style="margin-bottom:8px"><label for="wrb">Performans IQ</label><input type="number" id="wrb" min="40" max="160" inputmode="numeric"></div>
+      <div class="small" id="wrTxt"></div>
+    </div>
+    <div class="frow" id="dnRow" hidden>
+      <div class="small" style="margin-bottom:6px">Her alan için gelişim yaşı (ay)</div>
+      <div class="inline" style="margin-bottom:8px"><label for="dnKS">Kişisel-sosyal</label><input type="number" id="dnKS" min="0" max="216" inputmode="numeric"><span class="small" id="dnKSt"></span></div>
+      <div class="inline" style="margin-bottom:8px"><label for="dnIM">İnce motor-uyumsal</label><input type="number" id="dnIM" min="0" max="216" inputmode="numeric"><span class="small" id="dnIMt"></span></div>
+      <div class="inline" style="margin-bottom:8px"><label for="dnDL">Dil</label><input type="number" id="dnDL" min="0" max="216" inputmode="numeric"><span class="small" id="dnDLt"></span></div>
+      <div class="inline" style="margin-bottom:8px"><label for="dnKM">Kaba motor</label><input type="number" id="dnKM" min="0" max="216" inputmode="numeric"><span class="small" id="dnKMt"></span></div>
+      <div class="small" id="dnTxt"></div>
+    </div>
+    <div class="frow" id="kpRow" hidden>
+      <h3>Kent EGY</h3>
+      <div class="inline">
+        <label for="kIQ">Puan</label><input type="number" id="kIQ" min="10" max="160" inputmode="numeric">
+        <span class="small" id="kTxt"></span>
+      </div>
+      <h3 style="margin-top:16px">Porteus Labirentleri</h3>
+      <div class="inline">
+        <label for="pIQ">Puan</label><input type="number" id="pIQ" min="10" max="160" inputmode="numeric">
+        <span class="small" id="pTxt"></span>
+      </div>
+    </div>
+    <div class="frow" id="scoreRow" hidden>
+      <div class="inline">
+        <label for="iq" id="iqLabel">Toplam IQ</label>
+        <input type="number" id="iq" min="10" max="160" step="1" inputmode="numeric" placeholder="ör. 62">
+        <span class="small" id="iqTxt"></span>
+      </div>
+      
+    </div>
+    <div class="frow">
+      <h3>Test koşulları</h3>
+      <p class="ghint">Sonucun güvenilirliğini etkileyen durumlar. Hiçbiri yoksa boş bırakın.</p>
+      <div class="seg" id="cond"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">3</span><h2>Uyum işlevselliği</h2></div>
+  <p class="hint">Üç alanı ayrı ayrı, yaşıtlarıyla karşılaştırarak değerlendirin. Genel uyum düzeyi üç alanın ortanca değeridir.</p>
+  <div class="panel" id="adapt"></div>
+</section>
+
+<section>
+  <div class="step"><span class="n">4</span><h2>Davranış ve eşlik eden durumlar</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Davranış bozukluğu (ICD-10 dördüncü basamak)</h3>
+      <div class="seg" id="beh">
+        <button type="button" data-v="0" aria-pressed="false">Yok ya da minimal (.0)</button>
+        <button type="button" data-v="1" aria-pressed="false">Dikkat ya da tedavi gerektiren (.1)</button>
+      </div>
+      <p class="gsel" id="g_beh"></p>
+    </div>
+    <div class="frow">
+      <h3>Eşlik eden durumlar</h3>
+      <div class="seg" id="comorb"></div>
+    </div>
+  </div>
+</section>
+
+<section id="result">
+  <div class="step"><span class="n">5</span><h2>Değerlendirme</h2></div>
+  <div class="panel">
+    <div class="ladder">
+      <div class="lrow" id="mkTop"></div>
+      <div class="lrow" id="cells"></div>
+      <div class="lrow" id="mkBot"></div>
+      <div class="legend"><span><b>▼</b> test sonucu (K: Kent, P: Porteus)</span><span><b class="u">▲ Uyum</b> işlevsellik</span></div>
+    </div>
+    <div class="verdict">
+      <div class="code" id="vCode">—</div>
+      <div class="vname" id="vName">Testi ve uyum alanlarını doldurdukça sonuç burada oluşur.</div>
+      <div class="vwhy" id="vWhy"></div>
+      <div class="map" id="vMap" hidden></div>
+      <div class="choose" id="choose" hidden>
+        <p>Sonuçlar farklı düzeyleri gösteriyor. Klinik kararınızda hangisini esas alıyorsunuz?</p>
+        <div class="seg" id="pick"></div>
+        <p class="small" id="pickSug" style="margin:8px 0 0;font-weight:400"></p>
+      </div>
+    </div>
+    <div class="flags" id="flags"></div>
+    <textarea id="epi" aria-label="Epikriz metni"></textarea>
+    <div class="actions">
+      <button class="btn" type="button" id="copy">Metni kopyala</button>
+      <button class="btn ghost" type="button" id="print">Yazdır</button>
+      <button class="btn ghost" type="button" id="reset">Formu temizle</button>
+    </div>
+  </div>
+  <p class="note">Klinik karar desteği içindir. IQ aralıkları ICD-10'a, uyum alanları DSM-5'in kavramsal, sosyal ve pratik alan yapısına dayanır. ICD-10 de düzeyin yalnızca test puanıyla değil, klinik bulgular ve uyum davranışıyla birlikte belirlenmesini öngörür.</p>
+</section>
+</main>
+
+<div class="bar" role="status" aria-live="polite">
+  <div class="bar-in">
+    <div class="bar-code" id="bCode">—</div>
+    <div class="bar-tags" id="bTags"></div>
+    <a href="#result">Sonuç</a>
+  </div>
+</div>
+
+<script>
+const LV=["Normal","Sınır","Hafif","Orta","Ağır","Derin"];
+const LVF=["normal","sınır zihinsel işlevsellik","hafif","orta","ağır","derin"];
+const LVR=["normal","sınır","hafif","orta","ağır","derin"];
+const CODES=[null,null,["F70","Hafif mental retardasyon"],["F71","Orta mental retardasyon"],["F72","Ağır mental retardasyon"],["F73","Derin mental retardasyon"]];
+const BANDS=["85 ve üzeri","70–84","50–69","35–49","20–34","20'nin altı"];
+const BOUNDS=[85,70,50,35,20];
+const KURUL={2:["Orta Düzeyde ÖGV","%50–59"],3:["Çok İleri Düzeyde ÖGV","%70–79"],4:["Özel Koşul Gereksinimi Vardır","%90–99"],5:["Özel Koşul Gereksinimi Vardır","%90–99"]};
+
+const AGEG={pre:"Bu yaşta Denver II ile her alanın gelişim yaşını girin; araç gelişim bölümünü hesaplar. Bu yaşta düzey güvenilir belirlenemiyorsa DSM-5 'global gelişim geriliği' tanımlamasını öngörür; ileride yeniden değerlendirme gerekir. Uyum alanlarında okul becerileri yerine dil, oyun ve özbakım kilometre taşlarını esas alın.",
+ sch:"6–16 yaşta tam ölçekli test olarak WISC-IV (ya da WISC-R) standarttır. Konuşması olmayan ya da Türkçeyi ana dili olarak konuşmayan çocukta sözel olmayan bir test (Porteus, Leiter) daha doğru sonuç verir."};
+const TESTG={kp:"Her testin puanını ayrı ayrı girin; yalnızca biri yapıldıysa diğerini boş bırakın. Kent sözel genel bilgiyi, Porteus sözel olmayan planlama ve görsel-motor becerileri ölçer. İkisi de kısa tarama testidir ve IQ'yu zihinsel yaş / takvim yaşı oranından hesaplar; ergenlikte (yaklaşık 14 yaş üstü) oran IQ güvenilirliğini kaybeder.",
+ w4:"Dört indeks puanını girin; araç ortalamalarını alır. Bu ortalama toplam IQ'nun yaklaşık bir karşılığıdır: düşük puanlarda gerçek toplam IQ çoğunlukla indeks ortalamasından birkaç puan daha düşük çıkar.",
+ wr:"Sözel ve performans IQ'yu girin; araç ortalamalarını alır. İkisi arasında belirgin fark varsa ortalama tek başına yanıltıcı olabilir.",
+ sb:"Toplam IQ'yu girin.",
+ leiter:"Sözel olmayan IQ'yu girin. Sözel becerileri ölçmediğini epikrizde belirtin.",
+ dn:"Dört alanın gelişim yaşını ay olarak girin. Düzey, kaba motor hariç üç alanın (kişisel-sosyal, ince motor-uyumsal, dil) ortalama gelişim bölümüne göre belirlenir; kaba motor bilişsel düzeyi yansıtmaz. Denver II bir tarama testidir ve gelişim bölümü vermek üzere tasarlanmamıştır; hesaplanan değer kaba bir tahmindir.",
+ other:"Testin toplam puanını girin; adını epikrize ekleyin.",
+ none:"Düzey uyum işlevselliğine göre klinik olarak belirlenir. Nedenini (işbirliği kurulamadı vb.) epikrize yazın. Düzey hiç belirlenemiyorsa ICD-10'da F79 kullanılır."};
+const TNAME={dn:"Denver II",sb:"Stanford-Binet",leiter:"Leiter sözel olmayan zekâ testi",dev:"gelişim testi",other:"zekâ testi"};
+const COND=["İşbirliği sınırlı","Ana dili Türkçe değil","Belirgin kaygı ya da davranış sorunu","İşitme ya da görme kaybı","Motor engel"];
+const COMORB=["Otizm spektrum bozukluğu","Epilepsi","Serebral palsi","Genetik sendrom","DEHB","İşitme kaybı","Görme kaybı"];
+const BEHG={"0":"Davranış sorunu yok ya da klinik dikkat gerektirmeyecek kadar hafif.",
+ "1":"Saldırganlık, kendine zarar, ağır öfke nöbetleri gibi dikkat ya da tedavi gerektiren belirgin davranış sorunu var."};
+
+const ADAPT=[
+ {k:"con",t:"Kavramsal alan",hint:"Dil, okuma-yazma, sayı, zaman ve para kavramları, bellek, akıl yürütme ve sorun çözme.",
+  g:["Kavramsal beceriler yaşıtları düzeyinde.",
+     "Akademik becerilerde yaşıtlarının hafif gerisinde; destekle sınıf düzeyini büyük ölçüde izleyebiliyor.",
+     "Okuma, yazma, aritmetik, zaman ve para kavramlarında belirgin güçlük; destekle temel okuryazarlık kazanabiliyor. Düşünme ve sorun çözme somut.",
+     "Kavramsal beceriler yaşıtlarının belirgin gerisinde. Okul öncesinde dil yavaş gelişiyor; okul çağında akademik beceriler ilkokul başlangıç düzeyinde kalıyor ve her alanda destek gerekiyor.",
+     "Yazılı dil, sayı, zaman ve para kavramlarını çok sınırlı anlıyor; sorun çözmede sürekli ve yoğun destek gerekiyor.",
+     "Beceriler sembolik süreçlerden çok fiziksel dünyayla sınırlı; nesneleri basit ve amaçlı kullanabiliyor."]},
+ {k:"soc",t:"Sosyal alan",hint:"İletişim, sosyal ipuçlarını algılama, akran ilişkileri, duygu ve davranışı düzenleme, sosyal yargı.",
+  g:["Sosyal etkileşim yaşıtlarına benzer.",
+     "Bazı sosyal ipuçlarını kaçırabiliyor, ama akran ilişkileri büyük ölçüde korunmuş.",
+     "Yaşıtlarına göre sosyal olarak olgunlaşmamış; sosyal ipuçlarını algılamada ve duygusunu yaşına uygun düzenlemede güçlük. Risk değerlendirmesi sınırlı, kandırılmaya açık.",
+     "Konuşma temel iletişim aracı ama yaşıtlarından çok daha basit; arkadaşlık kurabiliyor ama sosyal ipuçlarını yorumlamada ve sosyal kararlarda belirgin destek gerekiyor.",
+     "Konuşma tek kelime ya da kısa ifadelerle sınırlı, şimdiki zamanla ilgili; basit konuşma ve jestleri anlıyor. İlişkileri aile ve tanıdık kişilerle.",
+     "Sözel ve jestle iletişimi çok sınırlı; istek ve duygularını büyük ölçüde sözel olmayan yollarla ifade ediyor."]},
+ {k:"pra",t:"Pratik alan",hint:"Özbakım, ev içi işler, güvenlik, para ve zaman yönetimi gibi günlük yaşam becerileri.",
+  g:["Özbakım ve günlük yaşam becerileri yaşıtları düzeyinde.",
+     "Günlük yaşamda büyük ölçüde bağımsız; karmaşık işlerde ara sıra destek gerekiyor.",
+     "Özbakımda yaşına uygun işlev görebiliyor; alışveriş, ulaşım, para gibi karmaşık işlerde yaşıtlarından fazla destek gerekiyor.",
+     "Yemek, giyinme, tuvalet ve hijyeni uzun bir öğretim süreci ve hatırlatmayla öğrenebiliyor.",
+     "Yemek, giyinme, banyo ve tuvalet dahil tüm günlük etkinliklerde destek ve sürekli gözetim gerekiyor.",
+     "Bedensel bakım, sağlık ve güvenliğin tüm yönlerinde başkalarına bağımlı; bazı basit işlere katılabiliyor."]}
+];
+
+const S={age:null,test:null,cond:new Set(),comorb:new Set(),ad:{},beh:null,pick:null,pickSig:""};
+const $=id=>document.getElementById(id);
+const tl=x=>x.toLocaleLowerCase("tr");
+const nm=c=>(c.id==="k"||c.id==="p")?c.label:tl(c.label);
+const W={w4:{ids:["w4a","w4b","w4c","w4d"],names:["Sözel Kavrama İndeksi","Algısal Akıl Yürütme İndeksi","Çalışma Belleği İndeksi","İşlem Hızı İndeksi"]},wr:{ids:["wra","wrb"],names:["sözel IQ","performans IQ"]}};
+const ALLIN=["iq","kIQ","pIQ","w4a","w4b","w4c","w4d","wra","wrb","ageY","ageM","dnKS","dnIM","dnDL","dnKM"];
+const DN=[["dnKS","kişisel-sosyal alanda"],["dnIM","ince motor-uyumsal alanda"],["dnDL","dilde"],["dnKM","kaba motor alanında"]];
+function ageMonths(){const y=parseFloat($("ageY").value),m=parseFloat($("ageM").value);
+  if(isNaN(y)&&isNaN(m))return NaN;return (isNaN(y)?0:y)*12+(isNaN(m)?0:m);}
+function denver(){
+  const ca=ageMonths();const v=DN.map(([id])=>parseFloat($(id).value));
+  const gb=v.map(x=>(ca>0&&x>=0)?Math.round(x/ca*100):null);
+  return {ca,v,gb};
+}
+const valid=v=>!isNaN(v)&&v>=10&&v<=160;
+
+function setGuide(on){$("guideSw").setAttribute("aria-pressed",on?"true":"false");document.body.classList.toggle("noguide",!on);
+  try{localStorage.setItem("zyGuide",on?"1":"0");}catch(e){}}
+let gOn=true;try{if(localStorage.getItem("zyGuide")==="0")gOn=false;}catch(e){}
+setGuide(gOn);
+$("guideSw").onclick=()=>setGuide($("guideSw").getAttribute("aria-pressed")!=="true");
+
+function single(id,key){
+  const g=$(id);
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,same=S[key]===v;S[key]=same?null:v;
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",(!same&&x===b)?"true":"false"));
+    update();
+  });
+}
+function chips(id,list,set){
+  list.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{set.has(c)?set.delete(c):set.add(c);b.setAttribute("aria-pressed",set.has(c)?"true":"false");update();};
+    $(id).appendChild(b);});
+}
+single("test","test");single("beh","beh");
+chips("cond",COND,S.cond);chips("comorb",COMORB,S.comorb);
+
+ADAPT.forEach(d=>{
+  const row=document.createElement("div");row.className="frow";
+  row.innerHTML=`<h3>${d.t}</h3><p class="ghint">${d.hint}</p>`;
+  const seg=document.createElement("div");seg.className="seg";
+  ["Yaşına uygun","Sınırda","Hafif","Orta","Ağır","Derin"].forEach((o,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=o;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{const same=S.ad[d.k]===i;S.ad[d.k]=same?undefined:i;
+      seg.querySelectorAll("button").forEach((x,j)=>x.setAttribute("aria-pressed",(!same&&j===i)?"true":"false"));update();};
+    seg.appendChild(b);
+  });
+  row.appendChild(seg);
+  const g=document.createElement("p");g.className="gsel";g.id="g_"+d.k;row.appendChild(g);
+  $("adapt").appendChild(row);
+});
+$("cells").innerHTML=LV.map(l=>`<div class="cell">${l}</div>`).join("");
+
+ALLIN.forEach(id=>$(id).oninput=update);
+
+function iqLevel(iq){if(iq>=85)return 0;if(iq>=70)return 1;if(iq>=50)return 2;if(iq>=35)return 3;if(iq>=20)return 4;return 5;}
+function sources(){
+  if(!S.test||S.test==="none")return[];
+  if(S.test==="kp"){
+    const out=[];
+    [["k","Kent EGY","K","kIQ"],["p","Porteus Labirentleri","P","pIQ"]].forEach(([key,label,sh,iqId])=>{
+      const v=parseFloat($(iqId).value);
+      if(valid(v))out.push({id:key,label,short:sh,iq:v,lvl:iqLevel(v)});
+    });
+    return out;
+  }
+  if(S.test==="dn"){
+    const D=denver();const c=D.gb.slice(0,3);
+    if(c.some(x=>x===null))return[];
+    const m=Math.round((c[0]+c[1]+c[2])/3);
+    return [{id:"iq",label:"Denver II",short:"D",iq:Math.min(m,160),lvl:iqLevel(m),dn:D}];
+  }
+  if(S.test==="w4"||S.test==="wr"){
+    const ids=W[S.test].ids, vals=ids.map(id=>parseFloat($(id).value));
+    if(vals.some(v=>!valid(v)))return[];
+    const m=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+    return [{id:"iq",label:S.test==="w4"?"WISC-IV":"WISC-R",short:"IQ",iq:m,lvl:iqLevel(m),parts:vals}];
+  }
+  const v=parseFloat($("iq").value);
+  if(!valid(v))return[];
+  const label=S.test==="dev"?"Gelişim testi":"Zekâ testi";
+  return [{id:"iq",label,short:"IQ",iq:v,lvl:iqLevel(v)}];
+}
+function adLevel(){const v=ADAPT.map(d=>S.ad[d.k]);if(v.some(x=>x===undefined))return null;return [...v].sort((a,b)=>a-b)[1];}
+
+function renderPick(cands){
+  const sig=cands.map(c=>c.id+c.lvl).join("|");
+  if(sig!==S.pickSig){
+    S.pickSig=sig;
+    if(!cands.some(c=>c.id===S.pick))S.pick=null;
+    $("pick").innerHTML="";
+    cands.forEach(c=>{
+      const b=document.createElement("button");b.type="button";b.textContent=`${c.label} (${LV[c.lvl]})`;
+      b.onclick=()=>{S.pick=S.pick===c.id?null:c.id;update();};
+      b.dataset.id=c.id;$("pick").appendChild(b);
+    });
+  }
+  $("pick").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===S.pick?"true":"false"));
+}
+
+function update(){
+  {const am=ageMonths();S.age=isNaN(am)?null:(am<60?"pre":"sch");}
+  $("g_age").textContent=S.age?AGEG[S.age]:"";
+  $("g_test").textContent=S.test?TESTG[S.test]:"";
+  $("g_beh").textContent=S.beh?BEHG[S.beh]:"";
+  ADAPT.forEach(d=>{const v=S.ad[d.k];$("g_"+d.k).textContent=v===undefined?"":d.g[v];});
+  const kp=S.test==="kp";
+  const isW=S.test==="w4"||S.test==="wr";
+  $("kpRow").hidden=!kp;$("w4Row").hidden=S.test!=="w4";$("wrRow").hidden=S.test!=="wr";
+  $("dnRow").hidden=S.test!=="dn";
+  $("scoreRow").hidden=!S.test||S.test==="none"||kp||isW||S.test==="dn";
+  $("iqLabel").textContent=S.test==="dev"?"Gelişim bölümü":S.test==="leiter"?"Sözel olmayan IQ":"Toplam IQ";
+
+  const srcs=sources(), L2=adLevel();
+  const byId=Object.fromEntries(srcs.map(x=>[x.id,x]));
+  const wTxt=byId.iq&&isW?`Ortalama ${byId.iq.iq}: ${LV[byId.iq.lvl]} aralık (${BANDS[byId.iq.lvl]})`:(isW?"Ortalama için tüm alanları doldurun.":"");
+  {const D=denver();["dnKSt","dnIMt","dnDLt","dnKMt"].forEach((id,i)=>$(id).textContent=D.gb[i]===null?"":`GB ${D.gb[i]}`);
+   $("dnTxt").textContent=S.test==="dn"?(byId.iq?`Üç alan ortalama GB ${byId.iq.iq}: ${LV[byId.iq.lvl]} aralık (${BANDS[byId.iq.lvl]})`:"1. adımda yaşı ve kaba motor dışındaki üç alanı doldurun."):"";}
+  $("w4Txt").textContent=S.test==="w4"?wTxt:"";$("wrTxt").textContent=S.test==="wr"?wTxt:"";
+  $("iqTxt").textContent=byId.iq?`${LV[byId.iq.lvl]} aralık (${BANDS[byId.iq.lvl]})`:"";
+  $("kTxt").textContent=byId.k?`${LV[byId.k.lvl]} aralık`:"";
+  $("pTxt").textContent=byId.p?`${LV[byId.p.lvl]} aralık`:"";
+
+  /* ladder */
+  $("mkTop").innerHTML=LV.map((_,i)=>{const h=srcs.filter(x=>x.lvl===i).map(x=>x.short);return `<div class="mk">${h.length?"▼ "+h.join("+"):""}</div>`;}).join("");
+  $("mkBot").innerHTML=LV.map((_,i)=>`<div class="mk b">${i===L2?"▲ Uyum":""}</div>`).join("");
+
+  /* final level */
+  const cands=srcs.map(x=>({id:x.id,label:x.label,lvl:x.lvl}));
+  if(L2!==null)cands.push({id:"ad",label:"Uyum işlevselliği",lvl:L2});
+  const lvls=[...new Set(cands.map(c=>c.lvl))];
+  const disc=lvls.length>1;
+  $("choose").hidden=!disc;
+  let F=null,basis="";
+  if(disc){
+    renderPick(cands);
+    const sel=cands.find(c=>c.id===S.pick);
+    if(sel){F=sel.lvl;basis="pick";}
+    let sug="";
+    if(L2!==null){
+      const m=srcs.filter(x=>x.lvl===L2).map(x=>x.label);
+      sug=m.length?`Öneri: Uyum işlevselliği ${m.join(" ve ")} ile örtüşüyor; bu düzey esas alınabilir.`:"Öneri: Test sonuçları ile uyum farklı olduğunda DSM-5 düzeyi uyum işlevselliğine göre belirler.";
+    }
+    $("pickSug").textContent=sug;
+  } else {
+    S.pick=null;S.pickSig="";
+    if(cands.length){F=lvls[0];basis=srcs.length&&L2!==null?"agree":srcs.length?"iqonly":"adonly";}
+  }
+  [...$("cells").children].forEach((c,i)=>c.classList.toggle("on",i===F));
+
+  let code="—",name="",why="";
+  if(F===null){
+    if(disc){code="?";name="Klinik karar bekleniyor";why=cands.map(c=>`${c.label}: ${LVR[c.lvl]}`).join("; ")+".";}
+    else if(S.test==="none"&&L2===null){code="?";name="Uyum alanlarını doldurun";why="Test yapılamadığında düzey uyum işlevselliğine göre belirlenir.";}
+    else name="Testi ve uyum alanlarını doldurdukça sonuç burada oluşur.";
+  } else if(F===0){code="Yok";name="Zihinsel yetersizlik saptanmadı";}
+  else if(F===1){code="Sınır";name="Sınır zihinsel işlevsellik";why="Zihinsel yetersizlik tanısı değildir; ICD-10'da ayrı kodu yoktur. Akademik ve uyum güçlükleri açısından izlem ve destek gerekebilir.";}
+  else {code=CODES[F][0]+(S.beh?"."+S.beh:"");name=CODES[F][1];}
+  if(F!==null&&F>=1){
+    const sel=cands.find(c=>c.id===S.pick);
+    const b={agree:"Test sonucu ve uyum işlevselliği aynı düzeyi gösteriyor.",pick:sel?`Farklı sonuçlar arasında ${nm(sel)} esas alındı.`:"",
+      iqonly:"Yalnızca test sonucuna dayanıyor; uyum alanları tamamlanmadı.",adonly:"Yalnızca uyum işlevselliğine dayanıyor."}[basis]||"";
+    why=(why?why+" ":"")+b;
+  }
+  $("vCode").textContent=code;$("vName").textContent=name;$("vWhy").textContent=why;
+  const mp=$("vMap");
+  if(F!==null&&F>=2){
+    mp.hidden=false;
+    mp.innerHTML=`<div><span class="k">Rapor tanısı:</span> R62.0 Gecikmiş dönüm noktası</div>`+
+      `<div><span class="k">Alan:</span> Bilişsel alan</div>`+
+      `<div><span class="k">Düzey:</span> ${KURUL[F][0]} (${KURUL[F][1]})</div>`+
+      `<div><span class="k">Belirti/Bulgu:</span> Bilişsel işlevlerde güçlük</div>`+
+      (F===5?`<div class="k">Derin düzey kurul listesinde ayrıca yer almıyor; en üst kategori olan ağır düzeyle aynı kabul edildi.</div>`:"");
+  } else if(F===1){
+    mp.hidden=false;
+    const ads=ADAPT.map(d=>S.ad[d.k]);const full=ads.every(x=>x!==undefined);
+    const sug=!full?"":ads.some(x=>x>=2)
+      ?`<div><span class="k">Öneri:</span> Uyum alanlarından en az birinde hafif ya da daha ağır güçlük olduğu için Hafif Düzeyde ÖGV.</div>`
+      :`<div><span class="k">Öneri:</span> Uyum işlevselliği büyük ölçüde korunmuş olduğu için ÖGV.</div>`;
+    mp.innerHTML=`<div><span class="k">Alan:</span> Bilişsel alan</div>`+
+      `<div><span class="k">Düzey:</span> Özel Gereksinimi Vardır (%20–39) ya da Hafif Düzeyde ÖGV (%40–49)</div>`+
+      (sug||`<div class="k">Hangisinin uygun olduğunu görmek için uyum alanlarını doldurun.</div>`);
+  } else mp.hidden=true;
+  $("bCode").textContent=code;
+  $("bTags").innerHTML=srcs.map(x=>`<span class="bt">${x.short} ${LV[x.lvl]}</span>`).join("")+(L2!==null?`<span class="bt u">Uyum ${LV[L2]}</span>`:"");
+
+  /* flags */
+  const fl=[];
+  srcs.forEach(x=>{if(BOUNDS.some(b=>x.iq>=b-5&&x.iq<=b+4))
+    fl.push(["w",`${x.label} ${x.parts||x.dn?"ortalaması":"sonucu"} (${x.iq}) iki düzeyin sınırına yakın. Ölçüm hatası nedeniyle bu bölgede düzeyi uyum işlevselliği belirlemeli${kp?"; kısa tarama testlerinde hata payı daha da geniştir":""}.`]);});
+  {const am=ageMonths();
+   if(!isNaN(am)){
+     if((S.test==="w4"||S.test==="wr")&&(am<72||am>=204))
+       fl.push(["w",`${S.test==="w4"?"WISC-IV":"WISC-R"} 6–16 yaş için normludur; bu yaşta sonuç güvenilir olmayabilir.`]);
+     if(S.test==="kp"&&srcs.length&&am>=168)
+       fl.push(["w","Kent ve Porteus IQ'yu zihinsel yaş / takvim yaşı oranından hesaplar; yaklaşık 14 yaş üstünde bu oran güvenilirliğini kaybeder ve IQ'yu olduğundan düşük gösterebilir."]);
+   }}
+  if(byId.iq&&byId.iq.dn){
+    const D=byId.iq.dn,g=D.gb,nm=["Kişisel-sosyal alan","İnce motor-uyumsal alan","Dil alanı"];
+    const msg=["otizm spektrum bozukluğu ya da çevresel yoksunluk düşünülmeli.","görsel-motor ya da motor bir sorun düşünülmeli.","dil gelişim bozukluğu, işitme kaybı ya da otizm düşünülmeli; işitme değerlendirmesi yapılmalı."];
+    [0,1,2].forEach(i=>{const o=[0,1,2].filter(j=>j!==i);const om=(g[o[0]]+g[o[1]])/2;
+      if(g[i]<=om-20)fl.push(["w",`${nm[i]} diğer iki alandan belirgin geride (GB ${g[i]}): ${msg[i]}`]);});
+    if(g[3]!==null&&g[3]<70&&byId.iq.iq>=85)
+      fl.push(["w",`Gecikme yalnızca kaba motor alanında (GB ${g[3]}). Motor nedenleri (serebral palsi, nöromüsküler hastalık) araştırın; bu bulgu bilişsel düzeyi belirlemez.`]);
+    if(g[3]!==null&&g.every(x=>x<70))
+      fl.push(["i","Dört alanın hepsinde gecikme var: global gelişim geriliği tablosu ile uyumlu."]);
+    if(D.ca>72)
+      fl.push(["w","Denver II 6 yaşa kadar normludur. Daha büyük çocukta gelişim yaşından hesaplanan değer yalnızca kaba bir tahmindir; ağır etkilenmeyi belgelemek için kullanılabilir."]);
+  }
+  if(byId.iq&&byId.iq.parts){
+    const pv=byId.iq.parts,mx=Math.max(...pv),mn=Math.min(...pv);
+    if(S.test==="w4"&&mx-mn>=23)
+      fl.push(["w",`En yüksek ve en düşük indeks arasında ${mx-mn} puan fark var. 23 puan ve üzeri farkta ortalama (ve toplam IQ) genel bilişsel düzeyi iyi yansıtmayabilir; profili epikrizde ayrıca yorumlayın.`+((pv[2]+pv[3])/2<=(pv[0]+pv[1])/2-15?" Çalışma belleği ve işlem hızı belirgin düşük: DEHB, özgül öğrenme güçlüğü ya da motor yavaşlık düşünülebilir; bu durumda sözel kavrama ve algısal akıl yürütme ortalaması akıl yürütme kapasitesini daha iyi gösterebilir.":"")]);
+    if(S.test==="wr"&&mx-mn>=15)
+      fl.push(["w",`Sözel ve performans IQ arasında ${mx-mn} puan fark var; ortalama tek başına yanıltıcı olabilir. `+(pv[0]<pv[1]?"Sözel düşük: dil gelişim sorunu, ana dil farkı ya da eğitim yoksunluğunu düşünün.":"Performans düşük: motor güçlük, görsel-mekânsal sorun ya da dürtüsellik (DEHB) sonucu etkilemiş olabilir.")]);
+  }
+  if(byId.k&&byId.p&&Math.abs(byId.k.iq-byId.p.iq)>=15){
+    const lowK=byId.k.iq<byId.p.iq;
+    fl.push(["w",`Kent ile Porteus arasında ${Math.abs(byId.k.iq-byId.p.iq)} puan fark var. `+(lowK
+      ?"Sözel test daha düşük: dil gelişim sorunu, ana dil farkı ya da eğitim yoksunluğunu düşünün."
+      :"Sözel olmayan test daha düşük: motor güçlük, görsel-mekânsal sorun ya da dürtüsellik (DEHB) sonucu etkilemiş olabilir.")]);
+  }
+  if(srcs.length&&L2!==null&&Math.min(...srcs.map(x=>x.lvl))>=2&&L2<=1)
+    fl.push(["s","Test sonucu zihinsel yetersizlik aralığında, ama uyum işlevselliği korunmuş. Tanı için uyum alanında da yetersizlik gerekir; testi tekrarlamayı ve test koşullarını gözden geçirmeyi düşünün."]);
+  if(srcs.length&&L2!==null&&Math.max(...srcs.map(x=>x.lvl))===0&&L2>=2)
+    fl.push(["w","Test sonucu normal aralıkta, ama uyum belirgin bozuk. Uyum güçlüğünün başka nedenlerini (otizm, DEHB, duygusal sorunlar, çevresel etkenler) araştırın."]);
+  if(cands.length>1&&Math.max(...lvls)-Math.min(...lvls)>=2)
+    fl.push(["s","Sonuçlar arasında iki ya da daha fazla düzey fark var. Testlerin geçerliliğini ve uyum değerlendirmesini yeniden gözden geçirin."]);
+  if(srcs.length&&S.cond.size)
+    fl.push(["w",`Test koşulları sonucu etkilemiş olabilir (${tl([...S.cond].join(", "))}). Gerekirse farklı bir testle ya da farklı bir zamanda tekrarlayın.`]);
+  if(S.comorb.has("Otizm spektrum bozukluğu")&&srcs.length&&S.test!=="leiter")
+    fl.push(["i",kp?"Otizmde sözel test (Kent) bilişsel kapasiteyi olduğundan düşük gösterebilir; Porteus sonucuyla karşılaştırın.":"Otizmde sözel testler bilişsel kapasiteyi olduğundan düşük gösterebilir; sözel olmayan bir test karşılaştırma için yararlı olabilir."]);
+  if(S.age==="pre"&&F!==null&&F>=2)
+    fl.push(["i","5 yaş altında düzey ileride değişebilir. Kontrol süresini kısa tutun; DSM-5 bu yaşta düzey güvenilir belirlenemiyorsa 'global gelişim geriliği' tanımlamasını öngörür."]);
+  if(S.test==="none"&&L2!==null)
+    fl.push(["i","Düzey test olmadan, uyum işlevselliğine göre klinik olarak belirlendi. Bunu ve testin yapılamama nedenini epikrize yazın."]);
+  if(F!==null&&F>=2&&!S.beh)
+    fl.push(["i","ICD-10 kodunun dördüncü basamağı için davranış durumunu (4. adım) seçin."]);
+  $("flags").innerHTML=fl.map(f=>`<div class="flag ${f[0]}">${f[1]}</div>`).join("");
+
+  $("epi").value=epikriz(srcs,L2,F,cands);
+}
+
+function epikriz(srcs,L2,F,cands){
+  if(!srcs.length&&L2===null)return"";
+  const p=[];
+  if(S.test==="none")p.push("Olguya standart bir zekâ testi uygulanamadı.");
+  else if(S.test==="kp"&&srcs.length){
+    p.push(srcs.map(x=>`${x.label} testinde ${x.iq} puan (${LVR[x.lvl]} aralık)`).join(", ")+" alındı.");
+  } else if(srcs.length&&srcs[0].dn){
+    const x=srcs[0],D=x.dn;
+    const parts=DN.map(([id,t],i)=>isNaN(D.v[i])?null:`${t} ${D.v[i]} ay`).filter(Boolean);
+    p.push(`Denver II gelişim tarama testinde takvim yaşı ${D.ca} ay iken ${parts.join(", ")} düzeyinde bulundu. Kaba motor dışındaki üç alanın ortalama gelişim bölümü ${x.iq} olup ${LVR[x.lvl]} düzey ile uyumludur.`);
+  } else if(srcs.length&&srcs[0].parts){
+    const x=srcs[0],nm=W[S.test].names;
+    p.push(`${x.label} ile yapılan değerlendirmede ${x.parts.map((v,i)=>`${nm[i]} ${v}`).join(", ")} bulundu; ortalama ${x.iq} olup ICD-10'a göre ${LVR[x.lvl]} aralıktadır (${BANDS[x.lvl]}).`);
+  } else if(srcs.length){
+    const x=srcs[0];
+    p.push(`${TNAME[S.test]} ile yapılan değerlendirmede ${S.test==="leiter"?"sözel olmayan IQ":"toplam IQ"} ${x.iq} bulundu; bu değer ICD-10'a göre ${LVR[x.lvl]} aralıktadır (${BANDS[x.lvl]}).`);
+  }
+  if(srcs.length&&S.cond.size)p.push(`Test sırasında ${tl([...S.cond].join(", "))} olması nedeniyle sonuç dikkatle yorumlandı.`);
+  if(L2!==null){
+    const a=ADAPT.map(d=>`${tl(d.t)}da ${S.ad[d.k]===0?"yaşına uygun":LVR[S.ad[d.k]]+" düzeyde güçlük"}`);
+    p.push(`Uyum işlevselliği değerlendirmesinde ${a.join(", ")} saptandı; genel uyum düzeyi ${LVR[L2]} olarak değerlendirildi.`);
+  }
+  const sel=cands.find(c=>c.id===S.pick);
+  if(sel)p.push(`Sonuçlar arasındaki farkta klinik değerlendirmede ${nm(sel)} esas alındı.`);
+  if(F!==null){
+    if(F===0)p.push("Bulgular zihinsel yetersizlik ile uyumlu değildir.");
+    else if(F===1)p.push("Bulgular sınır zihinsel işlevsellik ile uyumludur.");
+    else{
+      const bt=S.beh==="1"?", dikkat ya da tedavi gerektiren belirgin davranış bozukluğu ile birlikte":S.beh==="0"?", davranış bozukluğu olmaksızın ya da minimal":"";
+      p.push(`Bulgular ${CODES[F][0]}${S.beh?"."+S.beh:""} ${CODES[F][1]}${bt} ile uyumludur.`);
+    }
+  }
+  if(S.comorb.size)p.push(`Eşlik eden durumlar: ${tl([...S.comorb].join(", "))}.`);
+  return p.join(" ");
+}
+
+$("copy").onclick=async()=>{const t=$("epi").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Kopyalandı";}
+  catch(e){$("epi").select();try{document.execCommand("copy");}catch(_){}$("copy").textContent="Metin seçildi";}
+  setTimeout(()=>$("copy").textContent="Metni kopyala",1600);};
+$("print").onclick=()=>window.print();
+$("reset").onclick=()=>{
+  S.test=S.beh=S.pick=null;S.pickSig="";S.ad={};S.cond.clear();S.comorb.clear();
+  document.querySelectorAll('main [aria-pressed="true"]:not(#guideSw)').forEach(b=>b.setAttribute("aria-pressed","false"));
+  ALLIN.forEach(id=>$(id).value="");update();window.scrollTo({top:0});};
+update();
+</script>
+</body>
+</html>

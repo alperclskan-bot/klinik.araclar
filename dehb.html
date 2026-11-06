@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="DEHB ilaç tedavisinde başlangıç, doz titrasyonu, yan etki yönetimi ve ilaç değişimi için klinik karar destek aracı.">
+<title>DEHB tedavi düzenleme aracı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F5; --paper:#FFFFFF; --ink:#1B2433; --muted:#5A6478; --line:#CED5E0;
+  --accent:#28477A; --accent-soft:#DFE7F4; --ok:#2E7D5B; --ok-soft:#DDF0E6;
+  --warn:#94600F; --warn-soft:#F6EAD3; --sev:#972F2F; --sev-soft:#F5DEDC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111620; --paper:#19202D; --ink:#E3E8F0; --muted:#98A3B8; --line:#2E384A;
+    --accent:#8DADE3; --accent-soft:#1F2A40; --ok:#6CC59A; --ok-soft:#173328;
+    --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111620; --paper:#19202D; --ink:#E3E8F0; --muted:#98A3B8; --line:#2E384A;
+  --accent:#8DADE3; --accent-soft:#1F2A40; --ok:#6CC59A; --ok-soft:#173328;
+  --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+}
+*,*::before,*::after{box-sizing:inherit}
+.back{display:inline-block;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none;padding:6px 0;min-height:44px;line-height:32px}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:20px 16px 150px}
+header h1{font-size:1.65rem;line-height:1.2;margin:8px 0 6px;letter-spacing:-0.01em}
+header p{color:var(--muted);margin:0 0 4px;max-width:62ch}
+section{margin-top:28px}
+.step{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--paper);
+  display:grid;place-items:center;font-weight:700;font-size:.95rem;transform:translateY(5px)}
+.step h2{font-size:1.2rem;margin:0}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 12px 42px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frow{padding:14px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow h3{margin:0 0 8px;font-size:1rem}
+.small{font-size:.87rem;color:var(--muted)}
+.ghint{font-size:.87rem;color:var(--muted);margin:-2px 0 10px}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.chip{font:inherit;font-size:.93rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 13px;border-radius:999px;cursor:pointer;min-height:42px;text-align:left}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip.sevchip[aria-pressed="true"]{background:var(--sev);border-color:var(--sev)}
+.tri[data-s="1"]{background:var(--warn-soft);border-color:var(--warn);color:var(--ink)}
+.tri[data-s="2"]{background:var(--sev-soft);border-color:var(--sev);color:var(--ink)}
+.tri .lv{font-size:.78rem;font-weight:700;margin-left:6px;padding:1px 7px;border-radius:999px}
+.tri[data-s="1"] .lv{background:var(--warn);color:var(--paper)}
+.tri[data-s="2"] .lv{background:var(--sev);color:var(--paper)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.inputs label{display:block;font-weight:700;font-size:.95rem;margin-bottom:4px}
+input[type=number]{font:inherit;width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.unit{font-size:.85rem;color:var(--muted);margin-top:3px}
+
+/* result */
+.verdict{padding:18px 16px;border-bottom:1px solid var(--line);border-left:6px solid var(--line)}
+.verdict.ok{border-left-color:var(--ok)}
+.verdict.up{border-left-color:var(--accent)}
+.verdict.warn{border-left-color:var(--warn)}
+.verdict.sev{border-left-color:var(--sev);background:var(--sev-soft)}
+.act{font-size:1.55rem;font-weight:700;line-height:1.2;letter-spacing:-0.01em}
+.dose{font-size:1.05rem;font-weight:700;margin-top:8px;color:var(--accent)}
+.verdict.sev .dose{color:var(--sev)}
+.why{margin:10px 0 0;padding-left:20px;color:var(--ink);font-size:.95rem}
+.why li{margin-top:4px}
+.block{padding:14px 16px;border-bottom:1px solid var(--line)}
+.block h3{margin:0 0 6px;font-size:1rem}
+.block ul{margin:0;padding-left:20px;font-size:.94rem}
+.block li{margin-top:5px}
+.block li b{font-weight:700}
+.flags{padding:4px 16px 12px}
+.flag{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.93rem;border-left:4px solid}
+.flag.w{background:var(--warn-soft);border-color:var(--warn)}
+.flag.s{background:var(--sev-soft);border-color:var(--sev)}
+textarea{display:block;width:calc(100% - 32px);margin:14px 16px 0;min-height:170px;font:inherit;font-size:.93rem;line-height:1.55;
+  padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px 16px}
+.btn{font:inherit;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+.note p{margin:6px 0}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-act{flex:1;font-weight:700;font-size:1rem;line-height:1.25}
+.bar-act small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.bar a{font-weight:700;color:var(--accent);text-decoration:none;font-size:.92rem;white-space:nowrap}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.up{background:var(--accent)}.dot.warn{background:var(--warn)}.dot.sev{background:var(--sev)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .bar,.actions,.seg button:not([aria-pressed="true"]),.chip:not([aria-pressed="true"]):not([data-s="1"]):not([data-s="2"]){display:none!important}
+  body{background:#fff;color:#000}
+  main{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="index.html">Tüm araçlar</a>
+  <h1>DEHB tedavi düzenleme aracı</h1>
+  <p>İlaç başlangıcı, aylık kontrollerde doz titrasyonu, yan etki yönetimi ve yanıtsızlıkta ilaç değişimi için karar desteği. Sonuçta dosyaya aktarılabilecek bir izlem notu oluşur.</p>
+  <p class="small">Hasta kimliği istenmez, girilen hiçbir veri kaydedilmez.</p>
+  <noscript><div class="flag s" style="margin-top:14px">Bu aracın çalışması için JavaScript gerekiyor. Dosyayı Chrome veya Safari gibi bir tarayıcıda açın.</div></noscript>
+</header>
+
+<section>
+  <div class="step"><span class="n">1</span><h2>Vizit ve hasta</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Vizit türü</h3>
+      <div class="seg" id="mode">
+        <button type="button" data-v="start" aria-pressed="false">İlk ilaç başlangıcı</button>
+        <button type="button" data-v="follow" aria-pressed="false">Kontrol vizitesi</button>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="inputs">
+        <div><label for="age">Yaş</label><input type="number" id="age" min="3" max="18" step="1" inputmode="numeric" placeholder="yıl"></div>
+        <div><label for="kg">Kilo</label><input type="number" id="kg" min="10" max="150" step="0.5" inputmode="decimal" placeholder="kg"></div>
+      </div>
+      <p class="ghint" style="margin:10px 0 0">Atomoksetin ve guanfasin dozları kiloya göre hesaplanır.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ START ============ -->
+<section id="secStart" hidden>
+  <div class="step"><span class="n">2</span><h2>Başlangıç öncesi profil</h2></div>
+  <p class="hint">İlaç seçimini değiştiren durumlar. Uygun olanları işaretleyin.</p>
+  <div class="panel">
+    <div class="frow">
+      <h3>Eşlik eden durumlar ve riskler</h3>
+      <div class="seg" id="risk"></div>
+    </div>
+    <div class="frow">
+      <h3>Pratik ihtiyaçlar</h3>
+      <div class="seg" id="prac"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOLLOW ============ -->
+<section id="secCur" hidden>
+  <div class="step"><span class="n">2</span><h2>Mevcut tedavi</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Kullandığı ilaç</h3>
+      <div class="seg" id="drug"></div>
+    </div>
+    <div class="frow">
+      <div class="inputs">
+        <div><label for="dose">Günlük doz</label><input type="number" id="dose" min="0" max="120" step="0.5" inputmode="decimal" placeholder="mg"><div class="unit" id="doseHint"></div></div>
+        <div><label for="weeks">Bu dozda süre</label><input type="number" id="weeks" min="0" max="200" step="1" inputmode="numeric" placeholder="hafta"></div>
+      </div>
+    </div>
+    <div class="frow">
+      <h3>Uyum</h3>
+      <div class="seg" id="adh">
+        <button type="button" data-v="ok" aria-pressed="false">Düzenli alıyor</button>
+        <button type="button" data-v="some" aria-pressed="false">Ara ara atlıyor</button>
+        <button type="button" data-v="poor" aria-pressed="false">Düzensiz</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="secResp" hidden>
+  <div class="step"><span class="n">3</span><h2>Yanıt</h2></div>
+  <p class="hint">Hedef belirtilerdeki değişimi aile ve öğretmen gözlemiyle birlikte değerlendirin.</p>
+  <div class="panel">
+    <div class="frow">
+      <h3>Genel yanıt</h3>
+      <div class="seg" id="resp">
+        <button type="button" data-v="good" aria-pressed="false">Belirgin düzelme</button>
+        <button type="button" data-v="partial" aria-pressed="false">Kısmi düzelme</button>
+        <button type="button" data-v="none" aria-pressed="false">Değişiklik yok</button>
+        <button type="button" data-v="worse" aria-pressed="false">Kötüleşme</button>
+      </div>
+    </div>
+    <div class="frow" id="rowTiming">
+      <h3>Etki süresi sorunu</h3>
+      <div class="seg" id="timing"></div>
+    </div>
+  </div>
+</section>
+
+<section id="secSE" hidden>
+  <div class="step"><span class="n">4</span><h2>Yan etkiler</h2></div>
+  <p class="hint">Bir kez dokunun: hafif. İki kez: belirgin (işlevi bozuyor ya da aileyi kaygılandırıyor). Üçüncü dokunuş temizler.</p>
+  <div class="panel">
+    <div class="frow"><div class="seg" id="se"></div></div>
+    <div class="frow">
+      <h3>Ciddi yan etkiler</h3>
+      <div class="seg" id="serious"></div>
+    </div>
+  </div>
+</section>
+
+<section id="secPrior" hidden>
+  <div class="step"><span class="n">5</span><h2>Önceki ilaç denemeleri</h2></div>
+  <p class="hint">Yeterli doz ve sürede denenip bırakılan ilaçlar. İlaç değişimi önerisini etkiler.</p>
+  <div class="panel"><div class="frow"><div class="seg" id="prior"></div></div></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result">
+  <div class="step"><span class="n" id="resN">3</span><h2>Öneri</h2></div>
+  <div class="panel">
+    <div class="verdict" id="verdict">
+      <div class="act" id="act">Vizit türünü seçin</div>
+      <div class="dose" id="newdose"></div>
+      <ul class="why" id="why"></ul>
+    </div>
+    <div class="block" id="bOpts" hidden><h3>Seçenekler</h3><ul id="opts"></ul></div>
+    <div class="block" id="bManage" hidden><h3>Yan etki yönetimi</h3><ul id="manage"></ul></div>
+    <div class="block" id="bNext" hidden><h3>Sonraki kontrolde</h3><ul id="next"></ul></div>
+    <div class="flags" id="flags"></div>
+    <textarea id="note" aria-label="İzlem notu"></textarea>
+    <div class="actions">
+      <button class="btn" type="button" id="copy">Notu kopyala</button>
+      <button class="btn ghost" type="button" id="print">Yazdır</button>
+      <button class="btn ghost" type="button" id="reset">Formu temizle</button>
+    </div>
+  </div>
+  <div class="note">
+    <p>Klinik karar desteği içindir; son karar hekimindir. Doz sınırları Ritalin, Concerta, Medikinet Retard, atomoksetin ve guanfasin (Guago) KÜB’lerine, ilaç sıralaması NICE NG87 ve AACAP önerilerine dayanır. Kullanmadan önce doz değerlerini güncel KÜB ile teyit edin.</p>
+    <p>Guanfasin üst dozları Guago KÜB’ündeki Tablo 1–2’ye göredir: 6–12 yaşta (25 kg ve üstü) 4 mg; 13–17 yaşta 34–41,4 kg 4 mg, 41,5–49,4 kg 5 mg, 49,5–58,4 kg 6 mg, 58,5 kg ve üstü 7 mg. Atomoksetinde hedef doz 1,2 mg/kg/gün, üst sınır 1,4 mg/kg/gün (70 kg ve üzerinde hedef 80, üst sınır 100 mg/gün) olarak alınmıştır; kapsül gücüne yuvarlarken %5’e kadar aşım kabul edilir. Metilfenidat formülasyonları arasındaki dönüşümler yaklaşıktır.</p>
+  </div>
+</section>
+</main>
+
+<div class="bar" role="status" aria-live="polite">
+  <div class="bar-in">
+    <span class="dot" id="bDot"></span>
+    <div class="bar-act" id="bAct">Vizit türünü seçin</div>
+    <a href="#result">Öneri</a>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const DRUGS={
+  rit:{ad:"Ritalin",uzun:"Kısa etkili metilfenidat (Ritalin)",stim:true,ladder:[10,15,20,30,40,50,60]},
+  con:{ad:"Concerta",uzun:"OROS-metilfenidat (Concerta)",stim:true,ladder:[18,27,36,54]},
+  med:{ad:"Medikinet Retard",uzun:"Uzatılmış salımlı metilfenidat (Medikinet Retard)",stim:true,ladder:[10,20,30,40,50,60]},
+  atx:{ad:"Atomoksetin",uzun:"Atomoksetin",stim:false},
+  gxr:{ad:"Guanfasin UR",uzun:"Uzatılmış salımlı guanfasin (Guago, Arislow)",stim:false}
+};
+const RISK=[
+  ["tic","Tik bozukluğu"],["anx","Belirgin anksiyete"],["sleep","Uyku sorunu"],["app","İştah veya kilo düşüklüğü"],
+  ["sub","Madde kötüye kullanım riski"],["card","Kardiyak hastalık veya ailede ani ölüm"],["psy","Psikotik veya manik belirti öyküsü"],
+  ["epi","Epilepsi"],["agg","Agresyon / KOKGB"],["asd","Otizm spektrum bozukluğu"]
+];
+const PRAC=[["swallow","Kapsül/tablet yutamıyor"],["pm","Ödev saatlerinde de etki gerekli"],["school","Yalnızca okul saatleri yeterli"]];
+const TIMING=[["pm","Öğleden sonra etki bitiyor"],["reb","Akşam rebound (huzursuzluk, ağlama)"],["late","Sabah etki geç başlıyor"]];
+const SE=[
+  ["app","İştah azalması"],["wt","Kilo kaybı"],["ins","Uykuya dalma güçlüğü"],["head","Baş ağrısı"],["gi","Karın ağrısı / bulantı"],
+  ["irr","İrritabilite / disfori"],["blunt","Duygusal küntlük"],["anx","Anksiyete artışı"],["tic","Tik ortaya çıkması / artışı"],
+  ["card","Çarpıntı, nabız veya TA artışı"],["sed","Sedasyon / uyuklama"],["hypo","Baş dönmesi, hipotansiyon, bradikardi"]
+];
+const SERIOUS=[
+  ["psy","Psikotik veya manik belirti"],["sui","İntihar düşüncesi / davranışı"],["sync","Senkop"],
+  ["chest","Göğüs ağrısı veya ciddi kardiyak belirti"],["seiz","Yeni nöbet / nöbet artışı"],["liver","Sarılık, koyu idrar (karaciğer)"]
+];
+const PRIOR=[["mph","Metilfenidat yetersiz"],["mphTol","Metilfenidat tolere edilemedi"],["atx","Atomoksetin yetersiz / tolere edilemedi"],["gxr","Guanfasin yetersiz / tolere edilemedi"]];
+
+const MANAGE={
+  app:"<b>İştah azalması:</b> İlacı kahvaltıdan sonra verin; akşam ve yatmadan önce yüksek kalorili öğün ekleyin. Kilo persentili düşüyorsa doz azaltımı ya da atomoksetin/guanfasine geçiş düşünün.",
+  wt:"<b>Kilo kaybı:</b> Boy-kilo persentil eğrisine işleyin. Persentil kaybı sürüyorsa dozu bir basamak azaltın; hafta sonu ilaç arası aileyle tartışılabilir (kanıt sınırlı).",
+  ins:"<b>Uyku:</b> İlacı sabah erken verin; kısa etkili öğleden sonra dozunu erkene çekin ya da kaldırın. Uyku hijyenini gözden geçirin; sürerse doz azaltımı veya formülasyon değişikliği, gerekirse melatonin değerlendirilebilir.",
+  head:"<b>Baş ağrısı:</b> Çoğunlukla ilk haftalarda geçer. İlacı yemekle verin; sürerse dozu azaltın.",
+  gi:"<b>Karın ağrısı / bulantı:</b> İlacı yemekle ya da yemekten sonra verin. Atomoksetinde günlük dozu sabah-akşam ikiye bölmek yakınmayı azaltır.",
+  irr:"<b>İrritabilite:</b> Gün boyu sürüyorsa doz yüksek olabilir, bir basamak azaltın. Yalnızca etki biterken oluyorsa rebounddur, formülasyon değişikliğiyle yönetin. Sürerse atomoksetin veya guanfasine geçin.",
+  blunt:"<b>Duygusal küntlük:</b> Genellikle doz fazlalığına işaret eder; bir basamak azaltın.",
+  anx:"<b>Anksiyete:</b> Dozu azaltın; anksiyete ön plandaysa atomoksetine geçişi düşünün ve eşlik eden anksiyete bozukluğunu ayrıca değerlendirin.",
+  tic:"<b>Tik:</b> Tikler çoğu zaman dalgalı seyreder ve ilaçtan bağımsız olabilir. Belirgin ve sürekliyse dozu azaltın ya da guanfasine geçin.",
+  card:"<b>Nabız / TA:</b> Ölçümü dinlenmiş halde tekrarlayın, yaşa göre persentile bakın. İki ayrı ölçümde 95. persentilin üzerindeyse dozu azaltın ve pediatrik kardiyolojiye yönlendirin.",
+  sed:"<b>Sedasyon:</b> Guanfasini akşam verin; çoğunlukla 2–3 haftada azalır. Atomoksetinde dozu akşama almak işe yarayabilir. Sürerse dozu azaltın.",
+  hypo:"<b>Hipotansiyon / bradikardi:</b> Bol sıvı alımını önerin, nabız ve TA ölçün. Guanfasinde dozu 3–7 günde en fazla 1 mg azaltın, ani kesmeyin."
+};
+
+/* ================= STATE ================= */
+const S={mode:null,risk:new Set(),prac:new Set(),drug:null,adh:null,resp:null,timing:new Set(),se:{},serious:new Set(),prior:new Set()};
+const $=id=>document.getElementById(id);
+const f1=(x,d=1)=>x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v;};
+
+/* ================= BUILD UI ================= */
+function chips(id,list,set,cls){
+  list.forEach(([k,t])=>{
+    const b=document.createElement("button");b.type="button";b.className="chip"+(cls?" "+cls:"");b.textContent=t;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k)?"true":"false");update();};
+    $(id).appendChild(b);
+  });
+}
+chips("risk",RISK,S.risk);chips("prac",PRAC,S.prac);chips("timing",TIMING,S.timing);
+chips("serious",SERIOUS,S.serious,"sevchip");chips("prior",PRIOR,S.prior);
+SE.forEach(([k,t])=>{
+  const b=document.createElement("button");b.type="button";b.className="chip tri";b.dataset.s="0";
+  b.innerHTML=`${t}<span class="lv" hidden></span>`;
+  b.onclick=()=>{
+    const s=((S.se[k]||0)+1)%3;S.se[k]=s;b.dataset.s=s;
+    const lv=b.querySelector(".lv");lv.hidden=s===0;lv.textContent=s===1?"hafif":"belirgin";
+    b.setAttribute("aria-label",t+(s===1?", hafif":s===2?", belirgin":""));update();
+  };
+  $("se").appendChild(b);
+});
+Object.entries(DRUGS).forEach(([k,d])=>{
+  const b=document.createElement("button");b.type="button";b.dataset.v=k;b.textContent=d.ad;b.setAttribute("aria-pressed","false");
+  $("drug").appendChild(b);
+});
+function single(id,key){
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,same=S[key]===v;S[key]=same?null:v;
+    $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",(!same&&x===b)?"true":"false"));
+    update();
+  });
+}
+single("mode","mode");single("drug","drug");single("adh","adh");single("resp","resp");
+["age","kg","dose","weeks"].forEach(id=>$(id).oninput=update);
+
+/* ================= DOSE HELPERS ================= */
+const ATX_CAPS=[10,18,25,40,60,80];
+const ATX_SUMS=(()=>{const m=new Map();ATX_CAPS.forEach(a=>m.set(a,`${a} mg`));
+  ATX_CAPS.forEach(a=>ATX_CAPS.forEach(b=>{if(b<=a&&!m.has(a+b))m.set(a+b,`${a} + ${b} mg`);}));
+  return [...m.entries()].sort((x,y)=>x[0]-y[0]);})();
+function atxRound(target,cap){
+  let best=null;
+  ATX_SUMS.forEach(([v,t])=>{if(v<=cap*1.05+0.01&&(!best||Math.abs(v-target)<Math.abs(best[0]-target)))best=[v,t];});
+  return best||[ATX_CAPS[0],"10 mg"];
+}
+function atxParams(kg){
+  if(kg>=70)return {start:40,target:80,max:100,note:"70 kg ve üzeri"};
+  return {start:0.5*kg,target:1.2*kg,max:Math.min(1.4*kg,100),note:"70 kg altı"};
+}
+function gxrMax(age,kg){
+  if(age<=12)return 4;
+  if(kg<41.5)return 4; if(kg<49.5)return 5; if(kg<58.5)return 6; return 7;
+}
+function gxrUpper(age,kg){return Math.max(1,Math.min(gxrMax(age,kg),Math.floor(0.12*kg+1e-9)));}
+function drugMax(k,age,kg){
+  if(k==="con")return 54; if(k==="med"||k==="rit")return 60;
+  if(k==="atx")return kg?atxParams(kg).max:null;
+  if(k==="gxr")return (age&&kg)?gxrMax(age,kg):null;
+}
+function ladderNext(k,dose){return DRUGS[k].ladder.find(v=>v>dose+0.01)||null;}
+function ladderPrev(k,dose){const l=DRUGS[k].ladder.filter(v=>v<dose-0.01);return l.length?l[l.length-1]:null;}
+function nearest(list,x){return list.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);}
+function ritSplit(total){
+  if(total<=10)return `${total} mg/gün (sabah ${total>5?"5 + öğle 5":"5"} mg)`;
+  if(total<=20)return `${total} mg/gün, sabah ve öğle olmak üzere iki doza bölünerek`;
+  return `${total} mg/gün, 2–3 doza bölünerek (son doz 16.00’dan önce)`;
+}
+function fmt(k,dose){
+  if(k==="rit")return ritSplit(dose);
+  if(k==="con")return `${dose} mg/gün, sabah tek doz (bütün yutulmalı)`;
+  if(k==="med")return `${dose} mg/gün, sabah kahvaltıyla`+(dose>40?` (${dose-40>0?"40 + "+(dose-40):dose} mg)`:"");
+  if(k==="atx"){const r=atxRound(dose,999);return `${r[0]} mg/gün (${r[1]}), sabah tek doz ya da sabah-akşam bölünmüş`;}
+  if(k==="gxr")return `${dose} mg/gün, günde bir kez, yağlı yemekle değil`;
+}
+function startDose(k,age,kg){
+  if(k==="con")return "18 mg/gün, sabah tek doz; yanıta göre aylık kontrollerde 18 mg basamaklarla (27 mg ara basamak), en çok 54 mg/gün.";
+  if(k==="med")return "10 mg/gün, sabah kahvaltıyla; aylık kontrollerde 10 mg basamaklarla, en çok 60 mg/gün.";
+  if(k==="rit")return "5 mg sabah, gerekirse öğle 5 mg; aylık kontrollerde 5–10 mg basamaklarla, en çok 60 mg/gün.";
+  if(k==="atx"){
+    if(!kg)return "Doz hesabı için kiloyu girin.";
+    const p=atxParams(kg),s=atxRound(p.start,p.max),t=atxRound(p.target,p.max);
+    return `İlk 1–2 hafta ${s[0]} mg/gün (${s[1]}), ardından hedef ${t[0]} mg/gün (${t[1]}; ${kg>=70?"80 mg":"≈1,2 mg/kg"}). İki basamak tek vizitte planlanabilir.`;
+  }
+  if(k==="gxr"){
+    if(!age||!kg)return "Doz hesabı için yaş ve kiloyu girin.";
+    return `1 mg/gün; haftada en fazla 1 mg artış. Bu çocuk için idame aralığı ${f1(0.05*kg,1)}–${f1(0.12*kg,1)} mg/gün, üst sınır ${gxrMax(age,kg)} mg/gün.`;
+  }
+}
+
+/* ================= LOGIC: START ================= */
+function startPlan(age,kg){
+  const R={act:"",cls:"up",dose:"",why:[],opts:[],manage:[],next:[],flags:[]};
+  if(age!==null&&age<6){
+    R.act="İlaç öncesi davranışçı ebeveyn eğitimi";R.cls="warn";
+    R.why.push("6 yaş altında metilfenidat, atomoksetin ve guanfasinin KÜB endikasyonu yok.");
+    R.why.push("Okul öncesi dönemde ilk basamak davranışçı ebeveyn eğitimidir; ağır ve yanıtsız olgularda ilaç uzman kararıyla, KÜB dışı olarak düşünülebilir.");
+    return R;
+  }
+  if(S.risk.has("psy")){
+    R.act="Önce psikotik veya manik belirtileri değerlendir";R.cls="sev";
+    R.why.push("Psikotik veya manik belirti öyküsünde stimülan başlamadan önce tablonun netleşmesi ve duygudurum stabilitesi gerekir.");
+    R.opts.push("Belirtiler aktif değilse ve tanı netse stimülan dışı seçenekler (atomoksetin, guanfasin) dikkatle değerlendirilebilir; atomoksetin de nadiren psikotik/manik belirti yapabilir.");
+    return R;
+  }
+  let main="con",alt=[];
+  if(S.risk.has("sub")){
+    main="atx";
+    R.why.push("Madde kötüye kullanım riski var: kötüye kullanım potansiyeli olmayan atomoksetin öne çıkar.");
+    alt.push(["con","Stimülan gerekiyorsa ozmotik sistemi nedeniyle kötüye kullanımı zor olan Concerta tercih edilir."]);
+  }else{
+    if(S.prac.has("swallow")){main="med";R.why.push("Yutma güçlüğü var: Medikinet Retard kapsülü açılıp yoğurt veya elma püresine serpilebilir. Concerta bölünmemeli ve çiğnenmemelidir.");}
+    else if(S.prac.has("school")&&!S.prac.has("pm")){main="med";R.why.push("Yalnızca okul saatlerinde etki yeterli: yaklaşık 8 saat etkili Medikinet Retard uygun.");}
+    else {main="con";R.why.push("İlk basamak uzun etkili metilfenidat. Concerta yaklaşık 12 saat etkiyle okul ve ödev saatlerini kapsar.");}
+    R.why.push("NICE ve AACAP önerilerine göre 6 yaş ve üzerinde ilk ilaç seçeneği metilfenidattır.");
+    alt.push([main==="con"?"med":"con",main==="con"?"Etkinin yalnızca okul saatlerinde gerektiği ya da yutma güçlüğü olan çocuklarda Medikinet Retard.":"Ödev saatlerinde de etki gerekiyorsa ve tablet bütün yutulabiliyorsa Concerta."]);
+    alt.push(["atx","Stimülan uygun değilse ya da aile stimülan istemiyorsa atomoksetin."]);
+  }
+  if(S.risk.has("tic")){
+    R.why.push("Tik bozukluğu: metilfenidat çoğu çocukta tikleri belirgin artırmaz, tikleri izleyerek başlanabilir.");
+    alt.push(["gxr","Tikler belirgin artarsa ya da ağır tik bozukluğu varsa guanfasin. KÜB endikasyonu stimülanların uygun olmadığı ya da etkisiz kaldığı durumlardır."]);
+  }
+  if(S.risk.has("anx")){R.manage.push("<b>Anksiyete:</b> Metilfenidat çoğu zaman anksiyeteyi artırmaz; artarsa atomoksetin iyi bir alternatiftir. Anksiyete bozukluğu ayrıca tedavi gerektirebilir.");
+    if(main!=="atx"&&!alt.find(a=>a[0]==="atx"))alt.push(["atx","Anksiyete ön plandaysa atomoksetin."]);}
+  if(S.risk.has("sleep"))R.manage.push("<b>Uyku:</b> Başlamadan önce uyku düzenini değerlendirin. Stimülanı sabah erken verin; uyku sorunu belirginse atomoksetin veya guanfasin alternatiftir.");
+  if(S.risk.has("app"))R.manage.push("<b>İştah ve kilo:</b> Başlangıç boy-kilo persentilini kaydedin, ilacı kahvaltıdan sonra verin. Kilo kaybı sürerse stimülan dışı seçeneklere geçilebilir.");
+  if(S.risk.has("epi"))R.manage.push("<b>Epilepsi:</b> Nöbetler kontrol altındaysa metilfenidat kullanılabilir; nöbet sıklığını izleyin, artarsa ilacı kesin ve nöroloji ile görüşün.");
+  if(S.risk.has("agg"))R.manage.push("<b>Agresyon / KOKGB:</b> Metilfenidat çoğu zaman agresyonu da azaltır. Ebeveyn eğitimi tedavinin parçası olmalıdır.");
+  if(S.risk.has("asd"))R.manage.push("<b>Otizm:</b> Yan etki duyarlılığı daha yüksektir. Düşük dozdan başlayıp yavaş titre edin; irritabiliteyi yakından izleyin.");
+  if(S.risk.has("card"))R.flags.push(["s","Kardiyak hastalık, çarpıntı/senkop öyküsü ya da ailede ani kardiyak ölüm varsa ilaç başlamadan önce EKG ve pediatrik kardiyoloji değerlendirmesi gerekir."]);
+  if(main==="gxr"||alt.some(a=>a[0]==="gxr")){
+    if(age!==null&&age<=12&&kg!==null&&kg<25)R.flags.push(["w","6–12 yaşta 25 kg altındaki çocuklarda guanfasin önerilmez."]);
+  }
+  R.act=`${DRUGS[main].uzun} başla`;R.cls="up";
+  R.dose=startDose(main,age,kg);
+  alt.forEach(([k,t])=>R.opts.push(`<b>${DRUGS[k].ad}:</b> ${t} Başlangıç: ${startDose(k,age,kg)}`));
+  R.next.push("Başlamadan önce boy, kilo, nabız ve TA ölçün; kardiyak öykü ve ailede ani ölüm öyküsünü sorgulayın.");
+  R.next.push("1 ay sonra kontrol: hedef belirtilerde değişim (aile ve öğretmen), iştah, uyku, kilo, nabız, TA.");
+  if(main==="atx")R.next.push("Atomoksetinde tam etki 6–12 haftada ortaya çıkar; aileye ilk ay etkinin sınırlı olabileceğini anlatın. İlk aylarda duygudurum değişikliği ve intihar düşüncesini sorgulayın.");
+  return R;
+}
+
+/* ================= LOGIC: FOLLOW ================= */
+function switchOptions(k,age,kg,partial){
+  const o=[],P=S.prior,mphTried=["rit","con","med"].includes(k)||P.has("mph")||P.has("mphTol");
+  const gxrOk=age!==null&&age>=6&&age<=17&&!(age<=12&&kg!==null&&kg<25);
+  if(DRUGS[k].stim){
+    if(partial&&gxrOk&&!P.has("gxr"))o.push(`<b>Guanfasin ekleme:</b> Optimal metilfenidat dozunda kısmi yanıtta guanfasin eklenebilir. KÜB’de guanfasin monoterapi olarak ruhsatlıdır, kombinasyon KÜB dışı kullanımdır. Başlangıç: ${startDose("gxr",age,kg)}`);
+    if(k!=="con")o.push("<b>Concerta’ya geçiş:</b> Yanıt kısmi ve sorun daha çok etki süresiyse farklı bir metilfenidat formülasyonu denenebilir.");
+    if(!P.has("atx"))o.push(`<b>Atomoksetine geçiş:</b> ${startDose("atx",age,kg)} Geçiş sırasında metilfenidat birkaç hafta birlikte sürdürülüp sonra kesilebilir.`);
+    if(gxrOk&&!P.has("gxr"))o.push(`<b>Guanfasine geçiş:</b> ${startDose("gxr",age,kg)}`);
+    o.push("Amfetamin türevleri Türkiye’de bulunmadığı için metilfenidat sonrası seçenekler atomoksetin ve guanfasinle sınırlıdır.");
+  }else if(k==="atx"){
+    if(!mphTried)o.push(`<b>Metilfenidata geçiş:</b> Concerta ${startDose("con",age,kg)} Atomoksetin yoksunluk yapmaz, kesilebilir.`);
+    else if(!P.has("mphTol"))o.push("<b>Metilfenidat yeniden:</b> Önceki deneme yetersiz doz veya kısa süreliyse metilfenidat optimal dozda yeniden denenebilir.");
+    if(gxrOk&&!P.has("gxr"))o.push(`<b>Guanfasine geçiş:</b> ${startDose("gxr",age,kg)}`);
+  }else if(k==="gxr"){
+    if(!mphTried)o.push(`<b>Metilfenidata geçiş:</b> Concerta ${startDose("con",age,kg)}`);
+    if(!P.has("atx"))o.push(`<b>Atomoksetine geçiş:</b> ${startDose("atx",age,kg)}`);
+    o.push("<b>Guanfasini keserken:</b> Günlük dozu 3–7 günde en fazla 1 mg azaltın; ani kesme TA ve nabızda geri tepmeye yol açabilir.");
+  }
+  o.push("Değişiklikten önce tanıyı, eşlik eden durumları (öğrenme güçlüğü, anksiyete, uyku bozukluğu, aile içi etkenler) ve ilacın gerçekten düzenli alındığını gözden geçirin.");
+  return o;
+}
+
+function timingAdvice(k,dose){
+  const o=[];
+  if(S.timing.has("pm")||S.timing.has("reb")){
+    if(k==="rit"){const c=nearest(DRUGS.con.ladder,dose*1.2);o.push(`<b>Etki süresi:</b> Kısa etkili metilfenidattan uzun etkiliye geçin. Günlük ${dose} mg Ritalin ≈ Concerta ${c} mg ya da Medikinet Retard ${Math.min(60,Math.round(dose/10)*10||10)} mg.`);}
+    if(k==="med"){const c=nearest(DRUGS.con.ladder,dose*1.2);o.push(`<b>Etki süresi:</b> Medikinet Retard yaklaşık 8 saat etkilidir. Daha uzun etki için yaklaşık eşdeğer Concerta ${c} mg’a geçin ya da öğleden sonra 5–10 mg Ritalin ekleyin.`);}
+    if(k==="con")o.push("<b>Etki süresi:</b> Öğleden sonra 5 mg Ritalin eklenebilir (16.00’dan önce). Rebound için önce etki bitiş saatini netleştirin.");
+  }
+  if(S.timing.has("late")){
+    if(k==="con")o.push("<b>Geç başlangıç:</b> Concerta’nın ilk saatlerdeki etkisi görece düşüktür. Medikinet Retard’a geçmek ya da sabah 5 mg Ritalin eklemek düşünülebilir.");
+    if(k==="med")o.push("<b>Geç başlangıç:</b> Medikinet Retard’ın kahvaltıyla alındığından emin olun; aç karnına salım profili değişir.");
+    if(k==="rit")o.push("<b>Geç başlangıç:</b> Sabah dozunun okuldan en az 30 dakika önce alındığından emin olun.");
+  }
+  return o;
+}
+
+function followPlan(age,kg){
+  const R={act:"",cls:"up",dose:"",why:[],opts:[],manage:[],next:[],flags:[]};
+  const k=S.drug;
+  if(!k){R.act="Kullandığı ilacı seçin";R.cls="";return R;}
+  const d=DRUGS[k],dose=num("dose"),weeks=num("weeks");
+  if(dose===null){R.act="Günlük dozu girin";R.cls="";return R;}
+  if(!d.stim&&kg===null){R.act="Kiloyu girin";R.cls="";R.why.push(`${d.ad} dozu kiloya göre değerlendirilir.`);return R;}
+  if(k==="gxr"&&age===null){R.act="Yaşı girin";R.cls="";return R;}
+  const max=drugMax(k,age,kg);
+  if(max!==null&&dose>max*(k==="atx"?1.05:1)+0.01)R.flags.push(["s",`Girilen doz (${dose} mg) üst sınırın (${Math.round(max)} mg/gün) üzerinde.`]);
+  if(age!==null&&age<6)R.flags.push(["w","6 yaş altında bu ilaçların KÜB endikasyonu yok."]);
+  if(k==="gxr"&&age>17)R.flags.push(["w","Guanfasin 18 yaş üstünde KÜB’e göre kullanılmaz."]);
+  if(k==="gxr"&&age>=13&&kg!==null&&kg<34)R.flags.push(["w","KÜB titrasyon tablosunda 34 kg altındaki ergenler için öneri yok; üst sınır 4 mg kabul edildi."]);
+  if(k==="gxr"&&age!==null&&age<=12&&kg!==null&&kg<25)R.flags.push(["w","KÜB tablosuna göre 6–12 yaşta guanfasin 25 kg ve üstü çocuklar için tanımlı."]);
+
+  /* serious */
+  if(S.serious.size){
+    R.cls="sev";R.act="İlacı kes ve acil değerlendir";
+    if(S.serious.has("psy"))R.why.push("Psikotik veya manik belirti: stimülan ya da atomoksetin kesilir, psikiyatrik değerlendirme yapılır.");
+    if(S.serious.has("sui"))R.why.push("İntihar düşüncesi veya davranışı: acil risk değerlendirmesi. Atomoksetin kullanıyorsa kesilmesi önerilir.");
+    if(S.serious.has("sync")||S.serious.has("chest"))R.why.push("Senkop veya ciddi kardiyak belirti: ilacı kesin; EKG ve pediatrik kardiyoloji değerlendirmesi.");
+    if(S.serious.has("seiz"))R.why.push("Yeni nöbet veya nöbet artışı: ilacı kesin, nöroloji değerlendirmesi.");
+    if(S.serious.has("liver"))R.why.push(k==="atx"?"Karaciğer hasarı belirtisi: atomoksetini kesin, karaciğer fonksiyon testleri isteyin; yeniden başlanmaz.":"Karaciğer hasarı belirtisi: karaciğer fonksiyon testleri ve pediatri değerlendirmesi.");
+    if(k==="gxr")R.flags.push(["s","Guanfasinin ani kesilmesi TA ve nabızda geri tepmeye yol açabilir; klinik durum izin veriyorsa 3–7 günde en fazla 1 mg azaltarak kesin ve TA izleyin."]);
+    R.next.push("Ciddi yan etki TÜFAM’a bildirilmelidir.");
+    return R;
+  }
+
+  /* adherence */
+  if(S.adh==="poor"){
+    R.cls="warn";R.act="Doz sabit, önce uyumu düzelt";R.dose=`${d.ad} ${fmt(k,dose)}`;
+    R.why.push("Düzensiz kullanımda yanıt değerlendirilemez; doz değişikliği yanıltıcı olur.");
+    R.opts.push("Atlanan dozların nedenini sorun: sabah koşuşturması, yan etki, ailenin ilaca bakışı, çocuğun reddi, ilaca erişim.");
+    R.opts.push("İlacı sabah rutinine bağlayın (kahvaltı, diş fırçalama); okul günlerinde aile içinde sorumlu kişiyi netleştirin.");
+    R.next.push("1 ay sonra düzenli kullanımla yanıtı yeniden değerlendirin.");
+    return R;
+  }
+  if(S.adh==="some")R.flags.push(["w","Ara ara atlanan dozlar yanıt değerlendirmesini zayıflatır; değerlendirmeyi düzenli alınan günlere göre yapın."]);
+
+  if(!S.resp){R.act="Yanıtı seçin";R.cls="";return R;}
+
+  const sev=Object.entries(S.se).filter(([,v])=>v===2).map(([x])=>x);
+  const mild=Object.entries(S.se).filter(([,v])=>v===1).map(([x])=>x);
+  [...sev,...mild].forEach(x=>{if(MANAGE[x])R.manage.push(MANAGE[x]);});
+
+  const prevDose=()=>{
+    if(d.stim)return ladderPrev(k,dose);
+    if(k==="gxr")return dose>1?dose-1:null;
+    if(k==="atx"){const p=atxParams(kg);return atxRound(Math.max(p.start,dose*0.75),p.max)[0];}
+  };
+  const reduceStep=(reason)=>{
+    const p=prevDose();
+    R.cls="warn";
+    if(p&&p<dose){R.act="Dozu bir basamak azalt";R.dose=`${d.ad} ${fmt(k,p)}`;}
+    else{R.act="İlacı değiştir";R.dose="";R.opts.push(...switchOptions(k,age,kg,false));}
+    R.why.push(reason);
+  };
+
+  /* worsening */
+  if(S.resp==="worse"){
+    if(sev.length||S.se.irr){
+      reduceStep("Kötüleşme yan etkiyle (özellikle irritabilite) birlikte: doz yüksek olabilir ya da ilaç bu çocuğa uymuyor olabilir.");
+      if(R.act==="Dozu bir basamak azalt")R.opts.push(...switchOptions(k,age,kg,false));
+    }else{
+      R.cls="warn";R.act="Doz artırma, kötüleşmenin nedenini araştır";R.dose=`${d.ad} ${fmt(k,dose)}`;
+      R.why.push("Yan etkisiz kötüleşme çoğu zaman ilaç dışı nedenlere bağlıdır: okul ve aile değişiklikleri, eşlik eden bozukluk, uyum sorunu, ilacın etkisinin bittiği saatlerin değerlendirilmesi.");
+      R.opts.push(...switchOptions(k,age,kg,false));
+    }
+    R.next.push("1 ay sonra kontrol; öğretmen gözlemini ayrıca isteyin.");
+    return R;
+  }
+
+  /* good response */
+  if(S.resp==="good"){
+    const reduceFor=["wt","card","tic","blunt","hypo","irr","anx"];
+    if(sev.some(x=>reduceFor.includes(x))){
+      reduceStep("Yanıt iyi, ancak belirgin yan etki doz azaltımını gerektiriyor; bir basamak altta yanıt çoğu zaman korunur.");
+    }else if(sev.length){
+      R.cls="warn";R.act="Dozu koru, yan etkiyi yönet";R.dose=`${d.ad} ${fmt(k,dose)}`;
+      R.why.push("Yanıt iyi; belirgin yan etki önce pratik önlemlerle yönetilir. Bir sonraki kontrolde sürüyorsa doz azaltımı düşünülür.");
+    }else{
+      R.cls="ok";R.act="Aynı dozla devam";R.dose=`${d.ad} ${fmt(k,dose)}`;
+      R.why.push("Belirgin yanıt var ve yan etki yük oluşturmuyor.");
+      if(mild.length)R.why.push("Hafif yan etkiler izlenir; çoğu ilk haftalarda azalır.");
+    }
+    R.opts.push(...timingAdvice(k,dose));
+    nextCommon(R,k,false);
+    return R;
+  }
+
+  /* partial / none */
+  const partial=S.resp==="partial";
+  if(sev.length){
+    R.cls="warn";R.act="Doz artırılmaz; ilaç değişimini düşün";R.dose=`Şimdilik ${d.ad} ${fmt(k,dose)}`;
+    R.why.push("Yanıt yetersiz ve belirgin yan etki var: doz artışı yan etkiyi büyütür.");
+    R.opts.push(...switchOptions(k,age,kg,false));
+    nextCommon(R,k,false);return R;
+  }
+
+  if(d.stim){
+    if(weeks!==null&&weeks<1){
+      R.cls="warn";R.act="Bu dozda en az 1 hafta bekle";R.dose=`${d.ad} ${fmt(k,dose)}`;
+      R.why.push("Metilfenidatın bir dozdaki etkisi birkaç gün içinde görülür, ancak değerlendirme için en az 1 hafta gerekir.");
+    }else{
+      const nx=ladderNext(k,dose);
+      if(nx&&nx<=max){
+        R.cls="up";R.act="Dozu bir basamak artır";R.dose=`${d.ad} ${fmt(k,nx)}`;
+        R.why.push(`${partial?"Kısmi":"Yetersiz"} yanıt, belirgin yan etki yok ve doz üst sınırın (${max} mg/gün) altında.`);
+        if(k==="con"&&dose===18&&nx===27)R.why.push("27 mg ara basamaktır; doğrudan 36 mg’a da geçilebilir.");
+      }else{
+        R.cls="warn";R.act=partial?"Üst doza ulaşıldı: ekleme veya değişim":"Üst dozda yanıtsız: ilaç değiştir";R.dose="";
+        R.why.push(`${d.ad} KÜB üst dozunda (${max} mg/gün) ${partial?"kısmi":"yetersiz"} yanıt.`);
+        R.opts.push(...switchOptions(k,age,kg,partial));
+      }
+    }
+    R.opts.push(...timingAdvice(k,dose));
+  }
+  else if(k==="atx"){
+    const p=atxParams(kg),tgt=atxRound(p.target,p.max)[0],mx=atxRound(p.max,p.max)[0];
+    if(dose<tgt*0.85){
+      R.cls="up";R.act="Hedef doza çık";R.dose=`Atomoksetin ${fmt("atx",tgt)}`;
+      R.why.push(`Mevcut doz (${f1(dose/kg,2)} mg/kg) hedefin altında. Hedef ${kg>=70?"80 mg/gün":"≈1,2 mg/kg/gün"}.`);
+    }else if(weeks===null||weeks<6){
+      R.cls="warn";R.act="Hedef dozda bekle";R.dose=`Atomoksetin ${fmt("atx",dose)}`;
+      R.why.push("Atomoksetinin tam etkisi hedef dozda 6–12 haftada ortaya çıkar. Yanıtı en az 6 hafta dolmadan yetersiz saymayın.");
+    }else if(mx-dose>=0.1*dose&&partial){
+      R.cls="up";R.act="Üst doza çıkmayı düşün";R.dose=`Atomoksetin ${fmt("atx",mx)}`;
+      R.why.push(`Hedef dozda ${weeks} haftadır kısmi yanıt. Doz ${kg>=70?"100 mg/gün":"1,4 mg/kg/gün"} üst sınırına kadar artırılabilir; 1,2 mg/kg üzerinde ek yarar kanıtı sınırlıdır.`);
+    }else{
+      R.cls="warn";R.act="Yeterli doz ve sürede yanıt yetersiz: ilaç değiştir";R.dose="";
+      R.why.push(`Atomoksetin ${f1(dose/kg,2)} mg/kg/gün, ${weeks} haftadır kullanılıyor.`);
+      R.opts.push(...switchOptions(k,age,kg,partial));
+    }
+  }
+  else if(k==="gxr"){
+    const up=gxrUpper(age,kg),mx=gxrMax(age,kg);
+    if(dose<up){
+      R.cls="up";R.act="Dozu 1 mg artır";R.dose=`Guanfasin ${fmt("gxr",dose+1)}`;
+      R.why.push(`İdame aralığı ${f1(0.05*kg,1)}–${f1(0.12*kg,1)} mg/gün; yaşa ve kiloya göre üst sınır ${mx} mg/gün.`);
+    }else if(weeks===null||weeks<6){
+      R.cls="warn";R.act="Bu dozda bekle";R.dose=`Guanfasin ${fmt("gxr",dose)}`;
+      R.why.push("Doz kiloya göre üst idame düzeyinde. Değerlendirme için bu dozda birkaç hafta gerekir.");
+    }else{
+      R.cls="warn";R.act="Optimal dozda yanıt yetersiz: ilaç değiştir";R.dose="";
+      R.why.push(`Guanfasin ${dose} mg/gün (${f1(dose/kg,2)} mg/kg), ${weeks} haftadır kullanılıyor.`);
+      R.opts.push(...switchOptions(k,age,kg,partial));
+    }
+  }
+  nextCommon(R,k,R.cls==="up");
+  return R;
+}
+
+function nextCommon(R,k,increased){
+  R.next.push("1 ay sonra kontrol: hedef belirtiler (aile ve öğretmen), iştah, uyku, kilo, nabız, TA.");
+  if(increased)R.next.push("Yeni dozun etkisini öğretmen geri bildirimiyle değerlendirin.");
+  if(k==="atx")R.next.push("Atomoksetinde duygudurum değişikliği ve intihar düşüncesini, ayrıca sarılık ve koyu idrar gibi karaciğer belirtilerini sorgulayın.");
+  if(k==="gxr"){
+    R.next.push("Guanfasinde sedasyon, baş dönmesi ve bayılma hissini sorgulayın; bol sıvı alımını hatırlatın.");
+    if(increased)R.flags.push(["w","KÜB, guanfasin titrasyonu sırasında nabız, TA ve sedasyonun haftalık izlenmesini önerir. Aylık kontrol arasında aile hekiminde haftalık ölçüm planlamak bu boşluğu kapatır."]);
+  }
+}
+
+/* ================= RENDER ================= */
+function update(){
+  const age=num("age"),kg=num("kg"),m=S.mode;
+  $("secStart").hidden=m!=="start";
+  ["secCur","secResp","secSE","secPrior"].forEach(id=>$(id).hidden=m!=="follow");
+  $("resN").textContent=m==="follow"?"6":"3";
+  const k=S.drug;
+  $("rowTiming").hidden=!(k&&DRUGS[k].stim);
+  if(k){
+    const mx=drugMax(k,age,kg);
+    let h="";
+    if(DRUGS[k].ladder)h=`Basamaklar: ${DRUGS[k].ladder.join(", ")} mg`;
+    if(k==="atx")h=kg?`Hedef ${atxRound(atxParams(kg).target,mx)[0]} mg/gün, üst sınır ${f1(mx,0)} mg/gün`:"Kiloyu girin";
+    if(k==="gxr")h=(age&&kg)?`İdame ${f1(0.05*kg,1)}–${f1(0.12*kg,1)} mg/gün, üst sınır ${mx} mg/gün`:"Yaş ve kiloyu girin";
+    $("doseHint").textContent=h;
+  }else $("doseHint").textContent="";
+
+  let R;
+  if(!m)R={act:"Vizit türünü seçin",cls:"",dose:"",why:[],opts:[],manage:[],next:[],flags:[]};
+  else if(m==="start")R=startPlan(age,kg);
+  else R=followPlan(age,kg);
+
+  const v=$("verdict");v.className="verdict"+(R.cls?" "+R.cls:"");
+  $("act").textContent=R.act;$("newdose").textContent=R.dose||"";
+  $("why").innerHTML=R.why.map(x=>`<li>${x}</li>`).join("");
+  const list=(bid,lid,arr)=>{$(bid).hidden=!arr.length;$(lid).innerHTML=arr.map(x=>`<li>${x}</li>`).join("");};
+  list("bOpts","opts",R.opts);list("bManage","manage",R.manage);list("bNext","next",R.next);
+  $("flags").innerHTML=R.flags.map(f=>`<div class="flag ${f[0]}">${f[1]}</div>`).join("");
+  $("bDot").className="dot"+(R.cls?" "+R.cls:"");
+  $("bAct").innerHTML=R.act+(R.dose?`<small>${R.dose}</small>`:"");
+  $("note").value=noteText(R,age,kg);
+}
+
+const strip=h=>h.replace(/<[^>]+>/g,"");
+function noteText(R,age,kg){
+  if(!S.mode)return"";
+  const p=[];
+  const who=[age!==null?`${age} yaş`:null,kg!==null?`${kg} kg`:null].filter(Boolean).join(", ");
+  if(S.mode==="start"){
+    if(who)p.push(`Hasta ${who}.`);
+    const r=RISK.filter(([x])=>S.risk.has(x)).map(([,t])=>t.toLocaleLowerCase("tr"));
+    if(r.length)p.push(`Eşlik eden durumlar: ${r.join(", ")}.`);
+    if(R.dose)p.push(`Karar: ${R.act.replace(/ başla$/," başlandı")}. Doz: ${R.dose}`);
+    else if(R.act)p.push(`Karar: ${R.act}.`);
+  }else{
+    const k=S.drug;if(!k)return"";
+    const dose=num("dose"),weeks=num("weeks");
+    p.push(`${who?who+"; ":""}${DRUGS[k].uzun} ${dose!==null?dose+" mg/gün":""}${weeks!==null?", "+weeks+" haftadır":""} kullanıyor.`);
+    if(S.adh)p.push(`Uyum: ${{ok:"düzenli",some:"ara ara doz atlıyor",poor:"düzensiz"}[S.adh]}.`);
+    if(S.resp)p.push(`Yanıt: ${{good:"belirgin düzelme",partial:"kısmi düzelme",none:"değişiklik yok",worse:"kötüleşme"}[S.resp]}.`);
+    const t=TIMING.filter(([x])=>S.timing.has(x)).map(([,s])=>s.toLocaleLowerCase("tr"));
+    if(t.length)p.push(`Etki süresi: ${t.join(", ")}.`);
+    const se=SE.filter(([x])=>S.se[x]).map(([x,s])=>`${s.toLocaleLowerCase("tr")} (${S.se[x]===2?"belirgin":"hafif"})`);
+    p.push(se.length?`Yan etki: ${se.join(", ")}.`:"Yan etki bildirilmedi.");
+    const sr=SERIOUS.filter(([x])=>S.serious.has(x)).map(([,s])=>s.toLocaleLowerCase("tr"));
+    if(sr.length)p.push(`Ciddi yan etki: ${sr.join(", ")}.`);
+    if(R.act)p.push(`Karar: ${R.act}.${R.dose?" "+R.dose+".":""}`);
+  }
+  p.push("1 ay sonra kontrol önerildi.");
+  return p.join(" ").replace(/\.\./g,".");
+}
+
+/* ================= ACTIONS ================= */
+$("copy").onclick=async()=>{
+  const t=$("note").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Kopyalandı";}
+  catch(e){$("note").select();try{document.execCommand("copy");}catch(_){}$("copy").textContent="Metin seçildi";}
+  setTimeout(()=>$("copy").textContent="Notu kopyala",1600);
+};
+$("print").onclick=()=>window.print();
+$("reset").onclick=()=>{
+  S.mode=null;S.drug=null;S.adh=null;S.resp=null;S.se={};
+  [S.risk,S.prac,S.timing,S.serious,S.prior].forEach(s=>s.clear());
+  document.querySelectorAll('main [aria-pressed="true"]').forEach(b=>b.setAttribute("aria-pressed","false"));
+  document.querySelectorAll(".tri").forEach(b=>{b.dataset.s="0";b.querySelector(".lv").hidden=true;});
+  ["age","kg","dose","weeks"].forEach(id=>$(id).value="");
+  update();window.scrollTo({top:0});
+};
+update();
+</script>
+</body>
+</html>
