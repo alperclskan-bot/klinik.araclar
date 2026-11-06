@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#EEF1F3; --paper:#FFFFFF; --ink:#1C2630; --muted:#5A6672; --line:#CDD6DC;
-  --teal:#1F5F63; --teal-soft:#DCEBEA; --indigo:#3D4A8C; --indigo-soft:#E1E5F4; --blue:#28477A; --blue-soft:#DFE7F4;
+  --teal:#1F5F63; --teal-soft:#DCEBEA; --indigo:#3D4A8C; --indigo-soft:#E1E5F4; --clay:#8A4B2A; --clay-soft:#F3E4DA; --blue:#28477A; --blue-soft:#DFE7F4;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -20,12 +20,12 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#11171C; --paper:#19222A; --ink:#E3E9EE; --muted:#98A5B0; --line:#2E3A44;
-    --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --blue:#8DADE3; --blue-soft:#1F2A40;
+    --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40;
   }
 }
 :root[data-theme="dark"]{
   --bg:#11171C; --paper:#19222A; --ink:#E3E9EE; --muted:#98A5B0; --line:#2E3A44;
-  --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --blue:#8DADE3; --blue-soft:#1F2A40;
+  --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40;
 }
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -43,6 +43,7 @@ h1{font-size:1.7rem;line-height:1.2;margin:8px 0 8px;letter-spacing:-0.01em}
 .tool .meta{margin-top:10px;font-size:.85rem;color:var(--muted)}
 .t-otizm{--c:var(--teal);--soft:var(--teal-soft)}
 .t-zy{--c:var(--indigo);--soft:var(--indigo-soft)}
+.t-dil{--c:var(--clay);--soft:var(--clay-soft)}
 .t-dehb{--c:var(--blue);--soft:var(--blue-soft)}
 .note{margin-top:28px;color:var(--muted);font-size:.86rem}
 .note p{margin:6px 0}
@@ -62,6 +63,12 @@ h1{font-size:1.7rem;line-height:1.2;margin:8px 0 8px;letter-spacing:-0.01em}
   <a class="tool t-zy" href="zy.html">
     <h2>Zihinsel yetersizlik düzey aracı</h2>
     <p>Zekâ testi ve uyum işlevselliğine göre sınır, hafif, orta, ağır ve derin düzey ayrımı ve kurul epikrizi.</p>
+    <div class="meta">ÇÖZGER değerlendirmeleri için</div>
+  </a>
+
+  <a class="tool t-dil" href="dil.html">
+    <h2>Dil ve konuşma muayene aracı</h2>
+    <p>Dil gecikmesi, konuşma sesi bozukluğu ve kekemelik ayrımı; işitme, bilişsel düzey ve otizmin dışlanması ve kurul epikrizi.</p>
     <div class="meta">ÇÖZGER değerlendirmeleri için</div>
   </a>
 
