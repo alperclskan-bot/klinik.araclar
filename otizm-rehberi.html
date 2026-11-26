@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otizm Muayene Rehberi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: clinical reference, calm and exact
+   IDEA a laminated exam algorithm card from a clinic wall: numbered stations, hexagon decisions
+   PICTURE the full exam flowchart, clickable, sticky beside the step texts
+   COLOUR white ground, sky band #4fb3e8, ink #10223a, orange #ff7a1a for decisions and atypical findings
+   TYPE Outfit 600 display + Inter text
+   LAYOUT sky title band; flowchart left with steps right; phone: title, flowchart, steps */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);
+--ink:light-dark(#10223a,#e7eef6);
+--mute:light-dark(#4b5c70,#9fb2c6);
+--line:light-dark(#d4e1ec,#24405e);
+--panel:light-dark(#f2f8fc,#0f2136);
+--sky:light-dark(#4fb3e8,#174f78);
+--skyink:light-dark(#06203a,#eef6fc);
+--a:light-dark(#0f5f9c,#8ccbf3);
+--asoft:light-dark(#e1f1fb,#143551);
+--or:#ff7a1a;
+--orink:light-dark(#953c03,#ffb682);
+--orsoft:light-dark(#fff0e2,#3a2210);
+--amb:light-dark(#835400,#f3c66e);
+--ambsoft:light-dark(#fff4d4,#33280d);
+--xsoft:light-dark(#edf1f5,#1a2c42)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px);letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.02em}
+h3{font-size:21px}
+h4{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-inline-start:22px}
+li{margin:3px 0}
+a{color:var(--a)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+.lead{color:var(--mute);max-width:70ch;margin:10px 0 22px}
+.nw{white-space:nowrap}
+.top{background:var(--sky);color:var(--skyink);padding-bottom:30px}
+.top p{max-width:70ch;font-size:17px;margin:14px 0 0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hside{background:color-mix(in srgb,var(--bg) 24%,transparent);border-radius:16px;padding:16px 18px}
+.top .hside p{margin:0}
+.top .hh{font:600 19px Outfit,Inter,sans-serif}
+.howl{margin:8px 0 10px;padding-inline-start:22px;font-weight:500}
+.top .warn{font-size:14px}
+.secnav{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.secnav .wrap{display:flex;gap:4px;align-items:center;padding:8px max(5vw,16px)}
+.secnav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px}
+.secnav a:hover{background:var(--asoft)}
+.prog{flex:none;margin-inline-start:auto;font-size:14px;color:var(--mute);padding:6px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+@media(min-width:900px){.secnav{position:sticky;top:0}}
+/* algoritma */
+.alg{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.figcol{position:sticky;top:70px}
+.flow{margin:0}
+.flow figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.fig{position:relative;height:clamp(600px,calc(100vh - 110px),780px);border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{cursor:pointer}
+.nd rect,.nd path{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.nd text{fill:var(--ink);font:600 13px Inter,system-ui,sans-serif}
+.nd.dec path{fill:var(--orsoft);stroke:var(--or);stroke-width:2}
+.nd.side rect{fill:var(--orsoft);stroke:var(--or);stroke-dasharray:5 4}
+.nd.lvl rect{fill:var(--asoft);stroke:var(--a)}
+.nd.lvl.sel rect{fill:var(--a)}
+.nd.lvl.sel text{fill:var(--bg)}
+.nd.osb rect{fill:var(--or);stroke:var(--or)}
+.nd.osb text{fill:#1d0d00}
+.nd.act rect,.nd.act path{stroke-width:3.5}
+.nd:hover rect,.nd:hover path{stroke-width:3}
+.nb circle{fill:var(--ink)}
+.nb text{fill:var(--bg);font:700 13px Inter,system-ui,sans-serif}
+.ed{fill:none;stroke:var(--mute);stroke-width:1.6}
+.ahp{fill:var(--mute)}
+.el{fill:var(--orink);font:600 13px Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:22px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.sn{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 17px Outfit,Inter,sans-serif}
+.step.dec .sn{background:var(--or);color:#1d0d00;border-radius:10px;transform:rotate(45deg) scale(.85)}
+.step.dec .sn span{transform:rotate(-45deg)}
+.oz{font-weight:600;margin:6px 0 10px}
+.branch{font-size:15px}
+.branch span{display:inline-block;font-weight:700;padding:1px 8px;border-radius:6px;margin-inline-end:4px}
+.branch .yes{background:var(--orsoft);color:var(--orink)}
+.branch .no{background:var(--asoft);color:var(--a);margin-inline-start:10px}
+.kit{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px 8px;margin:12px 0}
+.kitl{columns:2 220px;column-gap:24px}
+.ladder{list-style:none;padding:0;margin:8px 0 14px}
+.ladder li{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;align-items:center;margin:6px 0}
+.ladder .bar{height:34px;border-radius:6px;background:var(--asoft);border:1px solid var(--a);color:var(--a);font-weight:700;display:flex;align-items:center;padding-inline-start:10px}
+.ladder small{display:block;color:var(--mute);font-size:14px}
+.lvbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0}
+.lvbtn{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.lvbtn b{display:block;font-family:Outfit,Inter,sans-serif;font-size:18px}
+.lvbtn small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.lvbtn[aria-pressed=true]{border-color:var(--a);background:var(--asoft);box-shadow:inset 0 0 0 1px var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;cursor:pointer;min-height:36px}
+.cchip:hover{border-color:var(--a)}
+.st{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);flex:none}
+.st.s0{background:var(--a);border-color:var(--a)}
+.st.s1{background:#e8a317;border-color:#e8a317}
+.st.s2{background:var(--or);border-color:var(--or)}
+.st.sna{background:var(--line);border-color:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+/* akış */
+.lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.akisgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(20px,3vw,44px);align-items:start}
+.lvdesc{font-size:17px}
+.tl{list-style:none;padding:0;margin:14px 0}
+.tl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.tl .tm{font:600 26px/1 Outfit,Inter,sans-serif;color:var(--a);white-space:nowrap;padding-top:2px}
+.tl p{margin:2px 0 0;color:var(--mute)}
+.cont{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cont p{margin:6px 0 0}
+.lvside{position:sticky;top:76px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lvside h3{font-size:19px}
+.lvside ul{list-style:none;padding:0;margin:10px 0 0}
+.lvside li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.lvside li button{all:unset;cursor:pointer;flex:1}
+.lvside li button:focus-visible{outline:3px solid var(--or)}
+.lvside .cnt{font-size:14px;color:var(--mute);margin-top:4px}
+/* kartlar */
+.kgrid{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.filt{position:sticky;top:76px;display:grid;gap:14px}
+.filt label{font-weight:600;font-size:15px}
+.filt input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 11px;font-weight:600;font-size:14px;cursor:pointer;min-height:38px}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--a)}
+.legend{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+.legend div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px clamp(14px,2vw,22px);margin:0 0 14px;background:var(--bg)}
+.card[hidden]{display:none}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ch h3{margin-inline-end:auto}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tA{background:var(--asoft);color:var(--a)}
+.tB{background:var(--orsoft);color:var(--orink)}
+.tX{background:var(--xsoft);color:var(--mute)}
+.lvi{display:inline-flex;gap:3px;align-items:center;font-size:13px;color:var(--mute)}
+.lvi span{width:22px;height:22px;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);font-weight:600}
+.lvi span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dk{font-size:13px;color:var(--mute);white-space:nowrap}
+.ne{margin:10px 0 12px}
+.score,.iscore,.seg{display:flex;flex-wrap:wrap;gap:6px}
+.score button,.iscore button,.seg button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:500;min-height:44px}
+.score button b{font-family:Outfit,Inter,sans-serif;margin-inline-end:4px}
+[aria-pressed=true][data-v="0"]{background:var(--asoft);border-color:var(--a);color:var(--a)}
+[aria-pressed=true][data-v="1"],[aria-pressed=true][data-v=bel]{background:var(--ambsoft);border-color:var(--amb);color:var(--amb)}
+[aria-pressed=true][data-v="2"],[aria-pressed=true][data-v=var]{background:var(--or);border-color:var(--or);color:#1d0d00}
+[aria-pressed=true][data-v=na]{background:var(--xsoft);border-color:var(--mute)}
+[aria-pressed=true][data-v=yok]{background:var(--asoft);border-color:var(--a);color:var(--a)}
+.note{width:100%;margin-top:10px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+textarea.note{resize:vertical}
+details{margin-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:12px 0 4px;min-height:44px;color:var(--a)}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.dg p{color:var(--mute)}
+.pt{border-collapse:collapse;width:100%;font-size:15px}
+.pt td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.pt td:first-child{width:44px;font:700 17px Outfit,Inter,sans-serif}
+.pt tr:nth-child(1) td:first-child{color:var(--a)}
+.pt tr:nth-child(2) td:first-child{color:var(--amb)}
+.pt tr:nth-child(3) td:first-child{color:var(--orink)}
+.soz li{font-style:italic}
+.tuz li::marker{color:var(--or)}
+.items{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.item p{margin:6px 0}
+.item ul{margin:4px 0 6px}
+.ya{display:inline-block;font:700 14px Outfit,Inter,sans-serif;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:6px;margin-inline-end:6px;white-space:nowrap}
+.be span,.ha span{font-weight:700}
+.be span{color:var(--a)}
+.ha span{color:var(--orink)}
+.isum{font-weight:600;margin-top:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+/* karar */
+.kararg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(20px,3vw,44px);align-items:start}
+.gh{margin:22px 0 8px;font-size:19px}
+.gh:first-child{margin-top:0}
+.cr{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;gap:10px}
+.crh{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px}
+.code{font:700 18px Outfit,Inter,sans-serif;width:44px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--asoft);color:var(--a)}
+.gB .code{background:var(--orsoft);color:var(--orink)}
+.gC .code{background:var(--xsoft);color:var(--mute)}
+.crh p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.ev{font-size:14px}
+.ev .chips{margin-top:6px}
+.ev .cchip{min-height:32px;padding:4px 10px;font-size:13px}
+.evd{border:0;margin-top:4px}
+.evd summary{font-size:14px;padding:6px 0;min-height:32px}
+.res{position:sticky;top:76px;display:grid;gap:14px}
+.rbox{border-radius:16px;padding:18px;border:2px solid var(--line);background:var(--bg)}
+.rbox .rk{font-size:14px;color:var(--mute);margin:0}
+.rbox .rt{font:600 24px/1.15 Outfit,Inter,sans-serif;margin:6px 0 8px}
+.rbox .tally{font-size:14px;color:var(--mute);margin:8px 0 0}
+.rbox.osb{border-color:var(--or);background:var(--orsoft)}
+.rbox.sib,.rbox.bel{border-color:var(--amb);background:var(--ambsoft)}
+.rbox.yok{border-color:var(--a);background:var(--asoft)}
+.spec{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.spec h3{font-size:19px}
+.fld{display:grid;gap:4px}
+.fld label{font-size:14px;font-weight:600}
+.fld select,.fld input[type=text],.fld input[type=number],.fld input[type=date],.fld textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:44px}
+.icd{font-size:14px;color:var(--mute)}
+table.stack{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px;background:var(--bg)}
+.stack th{text-align:start;font-size:14px;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
+.stack td{border-top:1px solid var(--line);padding:10px 8px;vertical-align:top}
+.stack td:first-child{font-weight:600}
+/* not */
+.notg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#out{width:100%;min-height:520px;font:14px/1.55 Inter,system-ui,sans-serif;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.stat{font-size:14px;color:var(--mute)}
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.foot p{max-width:90ch}
+@media(max-width:1000px){.kararg,.notg,.akisgrid{grid-template-columns:minmax(0,1fr)}.res,.lvside{position:static}}
+@media(max-width:900px){.hgrid,.alg,.kgrid{grid-template-columns:minmax(0,1fr)}.figcol,.filt{position:static}.fig{height:680px}.lvls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);font-size:13px}.dg,.row2{grid-template-columns:minmax(0,1fr)}.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tl li{grid-template-columns:50px minmax(0,1fr)}.tl .tm{font-size:22px}.ladder li{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.fig{height:640px}.secnav a{padding:10px 8px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.card.flash{animation:fl 1.2s ease-out}@keyframes fl{0%{box-shadow:0 0 0 4px var(--or)}100%{box-shadow:0 0 0 0 transparent}}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap hgrid">
+<div>
+<h1>Otizm muayene rehberi</h1>
+<p>Klinisyenler için yapılandırılmış gözlem algoritması: her basamakta ne yapılır, neye bakılır, bulgu nasıl puanlanır ve hangi tuzaklara dikkat edilir. Göz temasından ortak dikkate, sembolik oyundan şaka ve ironi anlamaya kadar 28 beceri kartı.</p>
+</div>
+<div class="hside">
+<p class="hh">Nasıl kullanılır</p>
+<ol class="howl">
+<li>Algoritmayı izleyin; kırmızı bayrakları atlamayın.</li>
+<li>Çocuğun dil düzeyini seçin; görev sırası buna göre açılır.</li>
+<li>Kartları uygulayın, her birini 0–2 puanlayıp kısa not alın.</li>
+<li>Karar panelinde ölçütleri işaretleyin, muayene notunu kopyalayın.</li>
+</ol>
+<p class="warn">ADOS-2 ya da ADI-R gibi standart bir tanı aracı değildir; klinik gözlemi yapılandırmak için hazırlanmıştır. Girilen bilgiler hiçbir yere kaydedilmez, sayfa yenilenince silinir.</p>
+</div>
+</div>
+</header>
+<nav class="secnav" aria-label="Bölümler"><div class="wrap scroll">
+<a href="#algoritma">Algoritma</a><a href="#akis">Muayene akışı</a><a href="#kartlar">Beceri kartları</a><a href="#karar">Karar</a><a href="#not">Muayene notu</a>
+<span class="prog" id="prog">0 kart kaydedildi</span>
+</div></nav>
+
+<section class="band" id="algoritma"><div class="wrap alg">
+<div class="figcol"><figure class="flow">
+<div class="fig" id="flowfig"><svg id="flowsvg" role="img" aria-label="Otizm muayene algoritması: hazırlıktan geri bildirime on basamak, üç karar noktası"></svg></div>
+<figcaption>Kutulara dokunarak basamağa gidin. Turuncu altıgenler karar noktalarıdır; düzey kutuları muayene akışını açar.</figcaption>
+</figure></div>
+<div><h2>Algoritma</h2>
+<p class="lead">On basamak, üç karar noktası. Muayene öyküyle iç içe yürür; kırmızı bayrak bulunması muayeneyi durdurmaz, tetkik ve sevki paralel başlatır.</p>
+<div id="steps"></div></div>
+</div></section>
+
+<section class="band alt" id="akis"><div class="wrap">
+<h2>Muayene akışı</h2>
+<p class="lead">Dil düzeyine göre önerilen görev sırası ve süre. Sıra esnektir: çocuğun ilgisine göre değiştirin, ama her beceri için en az iki fırsat yaratın.</p>
+<div class="lvls" id="lvls"></div>
+<div class="akisgrid">
+<div><p class="lvdesc" id="lvdesc"></p><ol class="tl" id="tl"></ol><div class="cont" id="cont"></div></div>
+<aside class="lvside" id="lvside" aria-label="Bu düzeyin kartları"></aside>
+</div>
+</div></section>
+
+<section class="band" id="kartlar"><div class="wrap kgrid">
+<aside class="filt" aria-label="Kart süzgeci">
+<div><label for="q">Kartlarda ara</label><input type="search" id="q" placeholder="ör. ironi, ekolali, isim"></div>
+<div><div class="filt-l" style="font-weight:600;font-size:15px;margin-bottom:6px">Ölçüt</div><div class="fchips" id="fchips"></div></div>
+<label class="chk"><input type="checkbox" id="onlylv"> Yalnız seçili düzeye uygun kartlar</label>
+<div class="tools"><button type="button" id="openall">Tümünü aç</button><button type="button" id="closeall">Tümünü kapat</button></div>
+<div class="legend">
+<div><span class="st s0"></span> 0 · Tipik</div>
+<div><span class="st s1"></span> 1 · Kısmi ya da şüpheli</div>
+<div><span class="st s2"></span> 2 · Belirgin atipik</div>
+<div><span class="st sna"></span> Uygulanmadı / değerlendirilemedi</div>
+<p style="margin-top:8px">Puan, o beceri için en temsil edici gözleminizdir; dil ve gelişim düzeyine göre verin.</p>
+</div>
+<p class="stat" id="kcount"></p>
+</aside>
+<div><h2>Beceri kartları</h2>
+<p class="lead">Her kart: hangi ölçütü desteklediği, hangi dil düzeylerinde kullanılacağı, adım adım uygulama, puanlama ve tuzaklar. Şaka-ironi-mecaz ve zihin kuramı kartlarında yaşa göre madde bankası vardır.</p>
+<div id="cards"></div></div>
+</div></section>
+
+<section class="band alt" id="karar"><div class="wrap">
+<h2>Karar</h2>
+<p class="lead">DSM-5-TR ölçütlerini muayene ve öyküyü birlikte değerlendirerek işaretleyin. Her ölçütün altında kart kayıtlarınızdan gelen muayene kanıtı görünür; karar sizindir.</p>
+<div class="kararg">
+<div id="crit"></div>
+<aside class="res">
+<div class="rbox" id="rbox"></div>
+<div class="spec">
+<h3>Belirteçler ve kodlama</h3>
+<div class="fld"><label for="sp-sil">Destek düzeyi: sosyal iletişim</label><select id="sp-sil"><option value="">Seçilmedi</option><option>Düzey 1 (destek gerektiren)</option><option>Düzey 2 (belirgin destek gerektiren)</option><option>Düzey 3 (çok belirgin destek gerektiren)</option></select></div>
+<div class="fld"><label for="sp-ktd">Destek düzeyi: kısıtlı-tekrarlayıcı davranışlar</label><select id="sp-ktd"><option value="">Seçilmedi</option><option>Düzey 1 (destek gerektiren)</option><option>Düzey 2 (belirgin destek gerektiren)</option><option>Düzey 3 (çok belirgin destek gerektiren)</option></select></div>
+<div class="fld"><label for="sp-zy">Zihinsel yetersizlik</label><select id="sp-zy"><option value="">Seçilmedi</option><option>Eşlik etmiyor</option><option>Eşlik ediyor</option><option>Değerlendirilmedi</option></select></div>
+<div class="fld"><label for="sp-dil">Dil</label><select id="sp-dil"><option value="">Seçilmedi</option><option>Dil bozukluğu eşlik etmiyor</option><option>Sözel değil</option><option>Tek sözcükler</option><option>Basit ifadeler</option><option>Akıcı, yapısal dil bozukluğu var</option></select></div>
+<div class="fld"><label for="sp-tib">Bilinen tıbbi ya da genetik durum</label><input type="text" id="sp-tib" placeholder="ör. yok / Frajil X"></div>
+<div class="fld"><label for="sp-esl">Eşlik eden bozukluklar</label><input type="text" id="sp-esl" placeholder="ör. DEHB, uyku sorunu"></div>
+<label class="chk"><input type="checkbox" id="sp-kat"> Katatoni eşlik ediyor</label>
+<div class="fld"><label for="sp-icd">ICD-10 (ÇÖZGER)</label><select id="sp-icd"><option value="">Seçilmedi</option><option>F84.0 Çocukluk otizmi</option><option>F84.1 Atipik otizm</option><option>F84 dışı / OSB değil</option></select></div>
+<p class="icd">F84.0 ile F84.1 ayrımı ve işlevsel profil için <a href="https://alperclskan-bot.github.io/klinik.araclar/otizm.html">Otizm muayene aracını</a> kullanın.</p>
+</div>
+</aside>
+</div>
+<h3 style="margin-top:36px">Ayırıcı tanı</h3>
+<p class="lead" style="margin-bottom:6px">Tablolar birlikte de bulunabilir; ayırıcı tanı, OSB'yi dışlamak kadar eşlik eden durumu tanımak içindir.</p>
+<div class="scroll"><table class="stack" id="diff"><thead><tr><th>Durum</th><th>Benzerlik</th><th>Ayırt ettiren</th><th>Muayenede</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="not"><div class="wrap notg">
+<div>
+<h2>Muayene notu</h2>
+<p class="lead">Kart puanları, notlar, ölçütler ve belirteçlerden derlenir. Kopyalayıp hastane sistemine ya da rapora yapıştırın.</p>
+<div class="row2"><div class="fld"><label for="m-yil">Yaş (yıl)</label><input type="number" id="m-yil" min="0" max="25" inputmode="numeric"></div><div class="fld"><label for="m-ay">Ay</label><input type="number" id="m-ay" min="0" max="11" inputmode="numeric"></div></div>
+<div class="fld" style="margin-top:10px"><label for="m-tar">Muayene tarihi</label><input type="date" id="m-tar"></div>
+<div class="fld" style="margin-top:10px"><label for="m-esl">Muayenede bulunan</label><input type="text" id="m-esl" placeholder="ör. anne ve baba"></div>
+<div class="fld" style="margin-top:10px"><label for="m-ek">Ek not ve plan</label><textarea id="m-ek" rows="5" placeholder="ör. işitme testi istendi, 3 ay sonra kontrol"></textarea></div>
+</div>
+<div>
+<textarea id="out" readonly aria-label="Muayene notu"></textarea>
+<div class="acts"><button type="button" class="btn" id="copy">Notu kopyala</button><button type="button" class="btn ghost" id="reset">Tüm kayıtları sıfırla</button><span class="stat" id="cstat" role="status"></span></div>
+</div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+<p>Uzm. Dr. Alper Çalışkan · Çocuk ve Ergen Psikiyatrisi · Sürüm 1.0, Kasım 2026 · <a href="https://alperclskan-bot.github.io/klinik.araclar/">Tüm klinik araçlar</a></p>
+<p>Ölçüt özetleri DSM-5-TR'den yorumlanarak kısaltılmıştır, birebir metin değildir. Gelişimsel yaş aralıkları yaklaşıktır; Türkçe standart norm verisi sınırlıdır. Tanı; öykü, birden çok bağlamdan bilgi ve klinik yargının birleşimiyle konur.</p>
+</div></footer>
+<script>
+// Beceri kartları — bölüm 1: sözel olmayan iletişim, ortak dikkat, oyun
+const CARDS = [
+{
+id:"goz", t:"Göz teması", k:["A2"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"Bakışın miktarı değil; iletişimi başlatmak ve düzenlemek için, ses, jest ve yüz ifadesiyle eşgüdümlü kullanılıp kullanılmadığı değerlendirilir.",
+yas:"İstek ve paylaşma anlarında yüze bakma 6–8 aydan itibaren beklenir; bakış–jest–ses eşgüdümü 12 aydan sonra belirginleşir.",
+malz:"Çekici küçük oyuncak, baloncuk, atıştırmalık.",
+adim:[
+"Bakışı tüm muayene boyunca izleyin; ilk 5 dakikayı ısınma sayın, kararı ısınmadan sonraki gözlemlere dayandırın.",
+"Çocuğun göz hizasına inin (yer minderi ya da çocuk sandalyesi), yaklaşık 1 m mesafe; pencere arkanızda olmasın, yüzünüz aydınlık kalsın.",
+"Üç sınama anı yaratın: (a) İstek anı — istenen nesneyi tutup bekleyin; (b) Paylaşma anı — beklenmedik bir olaydan sonra (oyuncak aniden hareket eder) yüzünüze bakıyor mu; (c) Duraklama anı — gıdıklama ya da ce-ee oyununu yarıda kesip 5 sn bekleyin.",
+"Bakmıyorsa nesneyi kendi göz hizanıza getirin (kolaylaştırma). Yalnızca bu düzeyde bakıyorsa “nesne yüze getirilince bakıyor” diye not edin.",
+"Konuşan çocukta: söz sırasının başında ve sonunda dinleyiciye bakıyor mu; anlatırken bakışını yüz ifadesi ve jestle birlikte kullanıyor mu?"
+],
+bak:[
+"Amaç: bakış istemek, paylaşmak, onay almak için mi, yoksa rastlantısal mı?",
+"Eşgüdüm: bakış + ses/söz + jest aynı anda mı? En duyarlı gösterge budur.",
+"Nitelik: çok kısa kaçamak bakış, içinden geçen boş bakış, uzun-sabit bakış, yan gözle bakma.",
+"Bağlam farkı: yalnızca ebeveynle mi, yalnızca yakın bedensel oyunda mı?"
+],
+p:["Esnek; istek, paylaşım ve sohbette diğer iletişim davranışlarıyla eşgüdümlü.",
+"Var ama tutarsız; bazı bağlamlarda yok ya da eşgüdümü zayıf (ister ama yüze bakmaz, yalnız gülerken bakar).",
+"Çok sınırlı ya da iletişim amaçlı değil; kolaylaştırmaya rağmen düzenleyici bakış yok, ya da sabit/olağandışı bakış."],
+tuz:[
+"Utangaç ya da kaygılı çocuk ilk dakikalarda kaçınır; ısındıktan sonra eşgüdüm normaldir. Kaygıda bakış az ama “kontrol eden” niteliktedir.",
+"Aile “göz teması var” der; çoğu zaman gıdıklama ya da yakın oyunu kasteder. Somut sorun: “Bir şey istediğinde yüzünüze bakar mı?”",
+"Kültürel etki: büyüklerin yüzüne uzun bakmamayı öğrenmiş çocuklarda bakışın varlığından çok eşgüdümüne bakın.",
+"Ergenlerde ve kızlarda öğrenilmiş, ölçülü bakış: sayıca yeterli ama zamanlaması mekanik olabilir (Kamuflaj kartı).",
+"Görme sorunu, şaşılık ve nistagmus dışlanmalıdır."
+],
+soz:["“Bak, bende ne var?” (nesneyi yüzünüzün yanına getirerek)"]
+},
+{
+id:"isim", t:"İsme yanıt", k:["A1","A2"], d:[1,2], dk:"2–3 dk",
+ne:"Çocuk bir etkinlikle meşgulken adı söylendiğinde başını çevirip yüze bakarak yanıt veriyor mu?",
+yas:"9–12 aydan itibaren tutarlı yanıt beklenir.",
+malz:"Orta düzeyde ilgi çekici bir oyuncak (çok çekici olmasın).",
+adim:[
+"Çocuk bir oyuncakla meşgulken 1–1,5 m uzakta, yanında ya da arkasında, görüş alanının dışında durun.",
+"Yalnızca adını normal ses tonuyla söyleyin: başka sözcük, el hareketi ya da dokunma yok. 3–5 sn bekleyin.",
+"Yanıt yoksa birkaç saniye arayla bir kez daha seslenin (sınayan için en çok 2 deneme).",
+"Ebeveynden aynı biçimde 2 kez seslenmesini isteyin.",
+"Hâlâ yanıt yoksa: ad + “Bak!” ya da ilgi çekici bir ses; son basamak omzuna dokunma. Hangi basamakta döndüğünü kaydedin."
+],
+bak:[
+"Baş çevirme + yüze bakma birlikte mi? Yalnız baş çevirme yeterli sayılmaz.",
+"Gecikme süresi; sesin kaynağına mı, kişinin yüzüne mi yöneliyor?",
+"Çevresel seslere (kapı, telefon, ambalaj hışırtısı) tepkiyle karşılaştırın."
+],
+p:["İlk 1–2 seslenişte yüze döner ve göz temasıyla yanıt verir.",
+"Yalnızca ebeveyn seslenişine ya da tekrarlarla, gecikmeli yanıt; yüze bakmadan baş çevirme.",
+"Ad + ek ipucu ya da dokunma gerekir veya hiç yanıt yok."],
+tuz:[
+"İşitme kaybı: çevresel seslere tepki farkını not edin; her çocukta objektif işitme testi isteyin.",
+"Aşırı çekici oyuncak ya da DEHB'ye bağlı dikkat dağınıklığı yanıtı bastırabilir.",
+"Evde lakap kullanılıyorsa onu da deneyin.",
+"9 ayın altında tutarsız yanıt gelişimsel olarak olağandır."
+],
+soz:["Yalnızca ad: “Deniz.”"]
+},
+{
+id:"rja", t:"Ortak dikkate yanıt", k:["A1","A2"], d:[1,2], dk:"2–3 dk",
+ne:"Yetişkinin bakışını ve işaretini izleyerek uzaktaki bir hedefe bakabiliyor mu; baktıktan sonra yüze dönüp paylaşıyor mu?",
+yas:"Bakış izleme 9–12 ay, işaret izleme ~12 ay, arkadaki/uzak hedef 15–18 ay.",
+malz:"Duvarda poster ya da 1,5–2 m uzakta rafta duran oyuncak; isteğe bağlı uzaktan kumandalı veya sesli oyuncak.",
+adim:[
+"Çocuğun dikkatini yüzünüze çekin (adı, gülümseme).",
+"Basamak 1 — Yalnız bakış: başınızı ve gözlerinizi belirgin biçimde hedefe çevirip heyecanla “Ooo!” deyin; 3 sn bekleyin.",
+"Basamak 2 — Bakış + söz: “Deniz, bak!” diyerek hedefe bakın.",
+"Basamak 3 — Bakış + söz + işaret: kolunuzu tam uzatarak işaret edin (2 deneme).",
+"Basamak 4 — Hedefin yanına gidip ona dokunun.",
+"Basamak 5 — Hedefi çalıştırın (ses ya da hareket). Hangi basamakta baktığını kaydedin."
+],
+bak:[
+"Hangi basamakta hedefe bakıyor?",
+"Hedefe baktıktan sonra yüzünüze dönüyor mu (bakış değiştirme, paylaşma)?",
+"Parmağınıza mı, hedefe mi bakıyor?"
+],
+p:["Bakış ya da bakış + sözle hedefi izler; çoğu zaman yüze geri döner.",
+"Yalnızca işaretle izler ya da tutarsız.",
+"Yalnız yakın işaret/dokunma ya da hedef çalıştırılınca bakar; hiç izlemez."],
+tuz:[
+"Görme sorunu; hedefin çok yakın ya da çok uzak olması.",
+"Çocuk başka bir şeye kilitlenmişken denemeyin; tek denemeyle karar vermeyin (en az 2 fırsat).",
+"Parmağın ucuna bakmak erken yaşta olağandır; 18 aydan sonra dikkat çekicidir."
+],
+soz:["“Ooo!” → “Deniz, bak!” → (işaret) “Bak, orada!”"]
+},
+{
+id:"ija", t:"Ortak dikkat başlatma", k:["A1"], d:[1,2], dk:"3–4 dk",
+ne:"Çocuk bir şeyi istemek için değil, yalnızca ilgisini paylaşmak için yetişkinin dikkatini çekiyor mu (bakış değiştirme, gösterme, işaret, “bak!”)?",
+yas:"Bakış değiştirme 8–10 ay; paylaşma amaçlı işaret 12–14 ay; nesneyi gösterme/getirme 12–15 ay.",
+malz:"Kurmalı yürüyen oyuncak, ışıklı-sesli sürpriz oyuncak, şeffaf kutu içinde ilginç nesne.",
+adim:[
+"Doğal fırsatları izleyin: odaya girerken ilginç bir nesne görünce ebeveyne bakıp gösteriyor mu?",
+"Sürpriz kurun: kurmalı oyuncağı çocuğun önüne bırakın ya da masanın altından aniden çıkarın. Siz sessiz ve nötr kalın, 3–5 sn yorum yapmayın.",
+"Oyuncak ile sizin ya da ebeveynin yüzü arasında bakışını değiştiriyor mu; gülümseyerek bakıyor mu; işaret, gösterme ya da sesle dikkat çekiyor mu?",
+"2–3 farklı sürprizle tekrarlayın; birini uzağa yerleştirin (işaret fırsatı).",
+"Öyküde sorun: “Uçak ya da köpek görünce size gösterir mi? Yaptığı resmi ya da oyuncağı getirip gösterir mi?”"
+],
+bak:[
+"İstemek (protoimperatif) mi, paylaşmak (protodeklaratif) mi? Paylaşma OSB'de daha belirgin bozulur.",
+"Bakış + gülümseme + ses eşgüdümü.",
+"Paylaşım yalnızca ebeveyne mi yönelik?"
+],
+p:["Birden çok fırsatta bakış değiştirme + gösterme/işaret/söz ile ilgisini paylaşır.",
+"Yalnızca bakış değiştirme ya da tek fırsatta, eşgüdümü zayıf.",
+"Paylaşma amaçlı girişim yok; ilgilendiği şeyi tek başına izler."],
+tuz:[
+"İstek amaçlı işaret ortak dikkat başlatma sayılmaz.",
+"Çekingen çocuk size değil ebeveynine paylaşır; ebeveyne yönelik paylaşım da geçerlidir.",
+"Çok uyarıcı oyuncak çocuğu kendi içine çekebilir.",
+"Zihinsel yetersizlikte zihinsel yaşa göre değerlendirin."
+]
+},
+{
+id:"isaret", t:"İşaret etme ve gösterme", k:["A2"], d:[1,2], dk:"2–3 dk",
+ne:"İşaret parmağıyla işaret etmenin varlığı, amacı (istek ya da paylaşma) ve bakışla eşgüdümü; nesneyi göstermek için uzatma ya da getirme.",
+yas:"İstek işareti ~12 ay; paylaşma işareti 12–14 ay. 16–18 aya kadar işaret yoksa kırmızı bayraktır.",
+malz:"Görünür ama ulaşılamaz yerde (rafta, şeffaf kapalı kutuda) çekici nesne; resimli kitap.",
+adim:[
+"Çekici nesneyi görünür ama ulaşılamaz bir yere koyun; çocuğun onu nasıl istediğini izleyin.",
+"İki seçeneği elinizde, uzakta tutun: “Top mu, araba mı?” — işaretle seçmesini bekleyin.",
+"Resimli kitapta “Kedi nerede?” diye sorun (anlama düzeyinde işaret).",
+"Kendiliğinden paylaşma işaretini Ortak dikkat başlatma kartına kaydedin.",
+"İşaret yoksa yerine ne kullandığına bakın: yetişkinin elini alet gibi tutup götürme, açık elle uzanma, ağlama, nesnenin yanında bekleme."
+],
+bak:[
+"İşaret + bakış + ses eşgüdümü; işaret ederken yüze bakıyor mu?",
+"Elden tutup götürme (eli alet gibi kullanma).",
+"Açık elle uzanma ile işaret parmağıyla işaret arasındaki fark."
+],
+p:["İstek ve paylaşma amaçlı işaret, bakışla eşgüdümlü.",
+"Yalnız istek amaçlı ya da bakışla eşgüdümsüz işaret; ya da yalnız el uzatma.",
+"İşaret yok; elden tutup götürme ya da yalnız kendi başına alma girişimi."],
+tuz:[
+"Motor ya da el sorunları.",
+"Kitapta isimlendirilen resme işaret etmek (anlama sınaması) iletişimsel işaretle aynı şey değildir.",
+"Bazı çocuklar işaret yerine baş ve göz yönlendirmesi kullanır; bakış eşgüdümü varsa iletişimseldir."
+]
+},
+{
+id:"jest", t:"Jestler ve beden dili", k:["A2"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"Geleneksel (bay-bay, hayır anlamında baş sallama, “gel”), betimleyici (büyük, uçak, top) ve vurgulayıcı jestlerin kullanımı, konuşmayla birleştirilmesi ve jest anlama.",
+yas:"Bay-bay ve baş sallama 9–12 ay; 16 aya kadar birkaç jest; konuşan çocukta anlatırken kendiliğinden betimleyici jest.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Karşılamada ve vedada el sallayın: çocuk kendiliğinden mi, sizi taklit ederek mi sallıyor?",
+"“Bitti mi?”, “İstemiyor musun?” sorularında baş jestine bakın.",
+"Konuşan çocuktan nesnesiz betimleme isteyin: “Dişini nasıl fırçalarsın, göster.” “Gördüğün balık ne kadar büyüktü?” Olay anlatırken kendiliğinden jestleri izleyin.",
+"Jest anlama: sözsüz “sus” ve “gel” işaretlerine yanıtı."
+],
+bak:[
+"Jest çeşitliliği ve sıklığı.",
+"Konuşma ile eşzamanlılık; abartılı ya da mekanik jestler.",
+"Jestlerin tümüyle yokluğu; jest anlama."
+],
+p:["Çeşitli jestleri kendiliğinden, sözle birlikte kullanır ve anlar.",
+"Sınırlı ya da yalnızca geleneksel jestler; istem üzerine; konuşmayla eşgüdümsüz.",
+"Jest neredeyse yok ya da yalnız elden tutma; jest anlamada güçlük."],
+tuz:[
+"Dil bozukluğunda (DLD) jestler çoğunlukla telafi edici olarak artar; OSB'de azalır. Ayırıcı tanıda değerli bir ipucudur.",
+"İşitme kaybında jest ve yüz ifadesi zengin olabilir.",
+"Motor planlama güçlüğü (dispraksi)."
+]
+},
+{
+id:"mimik", t:"Yüz ifadesi ve paylaşılan keyif", k:["A2","A1"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"Yüz ifadelerinin çeşitliliği ve karşıdakine yönelik olması (sosyal gülümseme), keyfin paylaşılması, başkalarının duygularını tanıma.",
+yas:"Sosyal gülümseme 2 ay; yüze bakarak paylaşılan keyif 6–9 ay; temel duyguları (mutlu, üzgün, kızgın, korkmuş) tanıma 3–5 yaş.",
+malz:"Duygu yüz kartları (mutlu, üzgün, kızgın, korkmuş, şaşkın, iğrenmiş).",
+adim:[
+"Gıdıklama, ce-ee ya da baloncuk sırasında: gülerken yüzünüze bakıyor mu, keyfi size yönelik mi?",
+"Siz gülümsediğinizde karşılık veriyor mu?",
+"Konuşan çocukta anlattığı olaylarla yüz ifadesinin uyumu ve duygulanımın aralığı.",
+"3 yaş ve üzeri: duygu kartlarını adlandırma (“Bu çocuk nasıl hissediyor?”) ve neden sorusu (“Neden üzgün olabilir?”).",
+"Ergen: kendi yüz ifadesi ile anlattığı duygunun uyumu."
+],
+bak:[
+"Düz ya da kısıtlı yüz ifadesi.",
+"Bağlamla uyumsuz gülme; abartılı, teatral ifade.",
+"Nesneye gülümseyip kişiye gülümsememe."
+],
+p:["Çeşitli, karşıdakine yönelik ifadeler; keyfi paylaşır; yaşa uygun duygu tanıma.",
+"Sınırlı aralık ya da tutarsız yönelim; duygu tanıma kısmen.",
+"Yönelik ifade ve paylaşılan keyif çok az; ifade bağlamla uyumsuz; temel duyguları tanımada belirgin güçlük (dil düzeyine göre)."],
+tuz:[
+"Depresyon, kaygı ve bazı ilaçlar (ör. antipsikotikler) duygulanımı düzleştirebilir.",
+"Yorgun ya da hasta çocuk.",
+"Kartlarla duygu tanıma sözel beceriye bağlıdır; kendiliğinden ifade daha önemlidir."
+]
+},
+{
+id:"rutin", t:"Sosyal oyun rutini ve kesinti", k:["A1"], d:[1,2], dk:"5 dk",
+ne:"Kişiye dayalı keyifli oyunlara (baloncuk, balon, gıdıklama, ce-ee) katılım, beklenti gösterme ve oyun kesildiğinde yeniden başlatmak için iletişim kurma.",
+yas:"Ce-ee ve gıdıklama oyunlarına katılım 6–12 ay; kesintide oyunu yeniden başlatma girişimi 12–18 ay.",
+malz:"Baloncuk, balon (ağzı bırakılınca uçan), yumuşak battaniye.",
+adim:[
+"Baloncuk: 3–4 kez üfleyin, eğlenceli olun. Sonra kapağı kapatıp kutuyu yüzünüz hizasında tutun ve 5–10 sn bekleyin.",
+"Balon: şişirin, “Bir, iki, üç…” deyip bırakın. 2–3 tekrardan sonra şişirip bırakmadan bekleyin.",
+"Gıdıklama ya da ce-ee: “Geliyorum, geliyorum…” diye beklenti yaratıp 3 kez oynayın; sonra elleriniz havada durun.",
+"Kesintide çocuğun ne yaptığını kaydedin: yüze bakma, ses ya da söz (“yine”), jest, elinizi tutup kutuya götürme, kutuyu kendisi açmaya çalışma, ilgisini kaybetme.",
+"Gerekirse ipucu basamakları: “Yine mi?” → bakarak bekleme → model (“yine” deyin)."
+],
+bak:[
+"Beklenti: gerilme, gülümseme, size bakma.",
+"Oyunu yeniden başlatma çabası sosyal mi (size yönelik), mekanik mi (nesneye yönelik)?",
+"İlgisi yalnız baloncuğa mı, yoksa sizinle oynanan oyuna mı?"
+],
+p:["Beklenti gösterir; kesintide bakış + ses/jest ile oyunu yeniden başlatır; keyfi paylaşır.",
+"Katılır ama girişimi zayıf ya da yalnız nesneye yönelik; ipucundan sonra başlatır.",
+"Kişiye yönelik katılım yok ya da kesintide iletişim kurmaz (eli alet gibi kullanır, uzaklaşır)."],
+tuz:[
+"Duyusal arayışı olan çocuk baloncuğa yoğun ilgi gösterir ama bu sosyal değildir; size bakmasına odaklanın.",
+"Gıdıklanmaktan hoşlanmayan çocukta başka bir rutin seçin."
+],
+soz:["“Bir… iki… üç!”", "“Geliyorum… geliyorum…”"]
+},
+{
+id:"istek", t:"İstekte bulunma", k:["A1","A2"], d:[1,2], dk:"3 dk",
+ne:"Çocuğun bir şeyi istemek için kullandığı iletişim araçlarının çeşitliliği ve sosyal niteliği.",
+yas:"Bakış + ses + jestle istek 12 ay civarında yerleşir.",
+malz:"Açması zor şeffaf kutu (içinde oyuncak ya da ailenin onayıyla atıştırmalık; alerjiyi sorun), sıkı kapalı kavanoz, çocuğun kuramayacağı kurmalı oyuncak.",
+adim:[
+"Kutuyu çocuğa verin; açamadığında ne yaptığını 10–15 sn izleyin.",
+"Kurmalı oyuncağın kurulmasını beklerken: size uzatıyor mu, bakıyor mu, söylüyor mu?",
+"İki atıştırmalık ya da oyuncak arasında seçim isteyin.",
+"İpucu basamakları: bekleme → “Ne istiyorsun?” → “Aç mı diyorsun?” → model (“Aç”) → yardım."
+],
+bak:[
+"Bakış + ses/söz + jest birleşimi.",
+"Yalnız elden tutup götürme; nesneyi verirken yüze bakıyor mu?",
+"Ağlama ya da öfkeyle isteme; ekolalik isteme (“Aç mı diyorsun?” tekrarı)."
+],
+p:["Bakış, jest ve ses/sözü birleştirerek sosyal biçimde ister.",
+"İster ama tek kanalla (yalnız söz ya da yalnız uzanma); bakış zayıf.",
+"Yalnız elden tutup götürme, kendi başına uğraşma ya da öfke; sosyal yönelim yok."],
+tuz:[
+"Bağımsız ya da inatçı çocuk yardım istemeyebilir; öyküde doğrulayın.",
+"Ekolali ile istek (“Su ister misin?” = istiyorum) Konuşmanın niteliği kartına da not edilmelidir."
+]
+},
+{
+id:"taklit", t:"Taklit", k:["A1"], d:[1,2], dk:"3 dk",
+ne:"Nesneli eylem, jest ve ses taklidi; kendiliğinden taklit ve taklidin sosyal bir oyuna dönüşmesi.",
+yas:"Basit eylem taklidi 9–12 ay; yeni ya da alışılmadık eylem 14–18 ay; jest taklidi 12–18 ay; ardışık eylemler ~24 ay.",
+malz:"İki eş nesne takımı (2 araba, 2 kutu, 2 bardak), oyuncak hayvan, çubuk.",
+adim:[
+"Önce çocuğun yaptığını siz taklit edin: fark ediyor mu, gülüp tekrarlıyor mu (karşılıklı taklit oyunu)?",
+"Nesneli: “Bak!” deyip eş nesneyle alışılmadık bir eylem yapın (arabayı başınızın üstünde sürmek, bardağı şapka gibi takmak, kutuyu davul gibi çalmak). Eş nesneyi çocuğa verin. 2 deneme.",
+"Jest: alkış, el sallama, başa dokunma, burnunu tutma (nesnesiz).",
+"Ses: hayvan sesleri, “vınnn” araba sesi.",
+"Ardışık: bebeği yatırıp üstünü örtün (2–3 adım)."
+],
+bak:[
+"Yalnız istenince mi, kendiliğinden mi?",
+"Eylemin amacını mı kopyalıyor, biçimini mi?",
+"Taklit sırasında yüzünüze bakıp paylaşıyor mu?",
+"Ekopraksi: otomatik, bağlamsız, aynen taklit."
+],
+p:["Nesneli, jest ve ses taklidini kolayca ve sosyal katılımla yapar.",
+"Yalnız tanıdık eylemleri ya da tekrar/ipucuyla taklit eder.",
+"Taklit çok sınırlı ya da yok; ya da yalnız otomatik/ekopraksik."],
+tuz:[
+"Motor planlama güçlüğü (dispraksi).",
+"Zihinsel yetersizlikte zihinsel yaşa uygun beklenti.",
+"Çekingen çocukta muayenenin sonunda yeniden deneyin."
+]
+},
+{
+id:"oyun", t:"İşlevsel ve sembolik oyun", k:["A1","A3"], d:[1,2,3], dk:"5–8 dk",
+ne:"Nesneleri amacına uygun kullanma, hayali oyun, başkasını oyuna katma ve oyunun esnekliği.",
+yas:"İşlevsel oyun 12–15 ay; kendine yönelik hayali eylem (boş bardaktan içme) 15–18 ay; bebeğe yönelik (besleme) 18–24 ay; ardışık hayali eylemler ~24 ay; nesne yerine koyma (blok = telefon) 24–30 ay; rol ve hikâyeli oyun 3–4 yaş; karmaşık rol oyunu 4–5 yaş.",
+malz:"Bebek, tabak-kaşık-bardak, battaniye, telefon, arabalar, bloklar, figürler (aile, hayvan), belirsiz nesneler (tahta çubuk, küp, bez parçası).",
+adim:[
+"Serbest oyun (3–5 dk): oyuncakları sunun, karışmadan izleyin. Ne seçiyor, nasıl kullanıyor, çeşitlilik var mı?",
+"Model: “Bebek acıktı” deyip besleyin, bardaktan su içirin, yatırıp örtün. 5–10 sn bekleyin.",
+"Davet: “Sen de bebeğe su ver.” “Bebeği uyut.”",
+"Nesne yerine koyma: bloğu kulağınıza götürüp “Alo?” deyin; sonra bloğu verip “Babana telefon et.”",
+"3–4 yaş ve üzeri: figürlerle hikâye başlatın: “Bunlar parka gitmişler… Sonra ne olmuş?” Hikâyeyi sürdürüyor mu, karakterlere duygu ve düşünce yüklüyor mu?",
+"Öyküde: “Evcilik, doktorculuk, süper kahraman oyunu oynar mı? Arkadaşlarıyla aynı oyunu paylaşabilir mi?”"
+],
+bak:[
+"Dizme, sıraya koyma, döndürme, parçalarla (tekerlek) uğraşma.",
+"Oyunun çeşitliliği ve esnekliği; sizin önerinize uyum.",
+"Çizgi filmden bir sahnenin birebir, aynı sözlerle tekrarı.",
+"Sizi oyuna katıyor mu?"
+],
+p:["Yaşa uygun, çeşitli, kendiliğinden sembolik oyun; sizi dahil eder, önerilere esnektir.",
+"Yalnız model sonrası ya da kısa ve tekrarlayıcı sembolik eylemler; sınırlı esneklik.",
+"İşlevsel ya da sembolik oyun yok veya çok sınırlı; dizme, döndürme, parçalarla uğraşma baskın."],
+tuz:[
+"Zihinsel yetersizlik ve dil bozukluğunda oyun gecikebilir; gelişim düzeyine göre yorumlayın.",
+"Oyuncakla az karşılaşmış, ekran ağırlıklı yaşantısı olan çocuk.",
+"Ezberlenmiş çizgi film sahnesi sembolik görünür ama içerik birebir aynıdır; ebeveyne “Bu oyun nereden?” diye sorun.",
+"Kızlarda bebek oyunu bulunabilir ama senaryo dar, tekrarlayıcı ve yönetici olabilir."
+],
+soz:["“Bebek acıktı… Ham!”", "“Alo? Babana telefon et.”", "“Bunlar parka gitmişler… Sonra ne olmuş?”"]
+},
+{
+id:"yaklasim", t:"Sosyal yaklaşımın niteliği", k:["A1"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"Muayene boyunca çocuğun size yönelme biçimi: kendiliğinden girişimler, yanıtların niteliği ve etkileşimin rahatlığı (karşılıklılık).",
+yas:"Tüm yaşlar.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Karşılamada: size ve ebeveyne nasıl yöneliyor? Yabancı ortamda ebeveyne bakıp onay alıyor mu (sosyal referans)?",
+"Muayene boyunca kaç kez kendiliğinden size yöneldi (soru, yorum, gösterme, gülümseme)?",
+"Yanıtlarınıza uyum sağlıyor mu: sizi oyuna ya da konuya dahil ediyor mu, yoksa siz olmasanız da aynı biçimde mi sürdürüyor?",
+"Muayene sonunda kendinize sorun: “Etkileşimi sürdürmek için ne kadar çaba harcadım? Etkileşim karşılıklı mıydı?”"
+],
+bak:[
+"Yetişkini araç olarak kullanma.",
+"Uygunsuz yaklaşım: çok yakın durma, yabancıya aşırı samimiyet, kişisel sorular, izinsiz dokunma.",
+"Etkileşimin yalnızca kendi ilgisi üzerinden yürümesi; sosyal referans eksikliği.",
+"Ebeveynden ayrılmaya tepki: hiç fark etmeme ya da aşırı tepki."
+],
+p:["Rahat ve karşılıklı; girişimleri ve yanıtları bağlama uygun.",
+"Etkileşim var ama tek yönlü ya da yüzeysel; sürdürmek belirgin çaba gerektirir.",
+"Sosyal yönelim çok sınırlı ya da belirgin olağandışı (kişiyi görmezden gelme, uygunsuz yaklaşım)."],
+tuz:[
+"Kaygılı ya da çekingen çocuk başta mesafelidir, giderek açılır; OSB'de açılma niteliksel olarak farklı kalır.",
+"Dürtüsel DEHB'li çocuk yabancıya hızla yaklaşır ama karşılıklılığı korur.",
+"Bağlanma güçlüğü ya da ihmal öyküsünde ayrım gözetmeyen yakınlık (disinhibe sosyal etkileşim bozukluğu) ayırıcı tanıdadır."
+]
+},
+{
+id:"empati", t:"Başkasının sıkıntısına tepki", k:["A1"], d:[1,2,3,4], dk:"1 dk",
+ne:"Yetişkinin küçük bir acı ya da sıkıntı yaşadığı sahnede çocuğun ilgisi ve teselli tepkisi.",
+yas:"Sıkıntı yaşayan kişiye bakma ve ilgi 14–24 ay; teselli girişimleri 2–3 yaş.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Doğal bir anda (kutuyu kapatırken, masaya otururken) parmağınızı “sıkıştırın”: “Ay, acıdı!” deyip elinizi tutun; yüzünüzde acı ifadesiyle 10–15 sn sürdürün, abartmadan.",
+"Tepkiyi kaydedin: yüzünüze bakma, parmağa bakma, endişe ifadesi, soru (“Ne oldu?”), dokunma, üfleme/öpme, ebeveyne bakma.",
+"Ardından “Geçti, iyiyim” deyip devam edin.",
+"Konuşan çocukta ek olarak: “Arkadaşın düşüp ağlasa ne yaparsın?”"
+],
+bak:[
+"Hiç fark etmeme.",
+"Bakıp ilgisizce devam etme.",
+"Bağlam dışı gülme; uygun ilgi ve teselli."
+],
+p:["Fark eder, yüzünüze bakar; endişe, teselli ya da soruyla yanıt verir.",
+"Fark eder ama kısa bakıp devam eder; ilgi var, eylem yok.",
+"Fark etmez ya da tepkisi bağlamla uyumsuz (gülme, ilgisizlik)."],
+tuz:[
+"Sahneyi abartmayın; küçük çocuğu korkutabilir.",
+"Şaşırıp ebeveyne bakmak sosyal referanstır, olumlu sayılır.",
+"Travmatik yaşantısı olan çocukta dikkatli olun; tek fırsatla karar vermeyin."
+],
+soz:["“Ay, parmağım sıkıştı… acıdı!”"]
+},
+{
+id:"konusma", t:"Konuşmanın niteliği", k:["B1","A2"], d:[2,3,4], dk:"Tüm muayene",
+ne:"Dilin miktarından bağımsız olağandışı özellikler: anında ve gecikmiş ekolali, kalıp ve ezber ifadeler, kişiye özgü sözcük kullanımı, zamir karışıklığı, prozodi.",
+yas:"2–2,5 yaşa kadar bir miktar anında ekolali tipik gelişimde de görülür.",
+malz:"Not kâğıdı: söylenenleri harfiyen yazın.",
+adim:[
+"Çocuğun söylediklerinden en az 5–10 örneği harfiyen not edin.",
+"Anında ekolali: sorunuzu ya da son sözcüklerinizi tekrarlıyor mu? (“Su ister misin?” → “Su ister misin?”)",
+"Gecikmiş ekolali ve ezber: reklam, çizgi film, kitap cümleleri; bağlamla ilgisi; aynı tonlamayla mı söyleniyor?",
+"Zamir ve şahıs: kendinden “sen” ya da adıyla mı söz ediyor? Türkçede şahıs ekine de bakın (“istiyorsun” = istiyorum).",
+"Kişiye özgü dil: yalnız ailenin anlayacağı sözcükler; yaşıtlarına göre kitabi ya da resmi dil (“Müsaadenizle”, “Esasında”).",
+"Prozodi: tekdüze, şarkı söyler gibi, çizgi film Türkçesi ya da yabancı aksan izlenimi; ses yüksekliği ve hızı ortama uygun mu?",
+"Ebeveyne sorun: “Bu cümleyi nereden biliyor? Hep aynı biçimde mi söyler?”"
+],
+bak:[
+"Ekolalinin sıklığı ve işlevi: iletişim amaçlı mı (ör. istemek için), kendi kendine mi?",
+"Kalıp ifadelerin bağlama uygunluğu.",
+"Prozodinin anlam ve duyguyu taşıyıp taşımadığı."
+],
+p:["Olağandışı dil özelliği yok ya da yaşa göre beklenen düzeyde.",
+"Ara sıra ekolali ya da kalıp ifade; hafif prozodi farkı.",
+"Belirgin ve sık ekolali, kalıp ya da kişiye özgü dil, zamir karışıklığı veya belirgin olağandışı prozodi."],
+tuz:[
+"Türkçede şahıs eki hataları dil gecikmesinde de görülür; sıklık ve bağlam belirleyicidir.",
+"İki dilli çocukta aksan farkı.",
+"Kekemelik ve konuşma sesi bozukluğu ayrı değerlendirilir.",
+"Gecikmiş ekolali işlevsel olabilir; işlevini de not edin."
+]
+}
+];
+
+// Beceri kartları — bölüm 2: sözel sosyal iletişim, zihin kuramı, mizah, KTD, öykü ve muayene
+CARDS.push(
+{
+id:"sohbet", t:"Karşılıklı konuşma ve konu sınaması", k:["A1"], d:[3,4], dk:"5–8 dk",
+ne:"Sohbeti başlatma ve sürdürme, karşıdakinin söylediğini temel alma, soru sorma, sırayı paylaşma ve karşıdakinin ilgisini izleme.",
+yas:"Akıcı konuşan çocukta 4 yaştan itibaren basit karşılıklılık; 7 yaş ve üzerinde karşıdakine soru sorma ve konuyu sürdürme beklenir.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Çocuğun ilgi alanı dışından bir sohbet açın: “Bu sabah buraya nasıl geldiniz?” “Hafta sonu ne yaptın?”",
+"Konu sınaması (yorum bırakma): kendinizle ilgili kısa ve ilginç bir bilgi verip susun (5–10 sn): “Benim de bir kedim var; dün dolaptan kaçtı, saatlerce aradık.” Soru soruyor ya da yorum yapıyor mu?",
+"2–3 farklı konuda tekrarlayın: biri çocuğun ilgi alanından, biri ilgisiz bir konudan olsun.",
+"Çocuk ilgi alanını anlatırken araya girin: “Ben de bir şey anlatayım mı?” Sırayı bırakabiliyor mu?",
+"Soru-yanıt dışında kendiliğinden yaptığı girişimleri sayın."
+],
+bak:[
+"Yalnız sorulana yanıt verme.",
+"Sizin bilginizi temel almadan kendi konusuna dönme; monolog.",
+"Bağlam vermeden konuya girme (dinleyicinin bildiğini varsayma).",
+"Karşıdakinin sıkıldığını fark etmeme."
+],
+p:["Karşılıklı; söylediklerinizi temel alır, soru sorar, sırayı paylaşır.",
+"Yanıt verir ama sohbeti sürdürmek size kalır; soru ve yorum sınırlı; ilgi alanında monoloğa kayar.",
+"Sohbet büyük ölçüde tek yönlü; bilgilerinizi görmezden gelir ya da yalnız kendi konusunu sürdürür."],
+tuz:[
+"Kaygılı ya da utangaç çocuk kısa yanıt verir ama verdiğiniz bilgiye ilgi gösterir (yüz ifadesi, kısa soru).",
+"DEHB'de söz kesme ve konudan konuya atlama olur, ancak karşılıklılık korunur.",
+"Dil bozukluğunda cümle kurmak zordur ama iletişim niyeti güçlüdür."
+],
+soz:["“Benim de bir kedim var; dün dolaptan kaçtı, saatlerce aradık.” (ardından susun)"]
+},
+{
+id:"anlati", t:"Anlatı ve resim betimleme", k:["A1","A2"], d:[2,3,4], dk:"5 dk",
+ne:"Bir resimdeki ya da kitaptaki sosyal olayı anlatma; karakterlerin duygu ve düşüncelerini çıkarma; olayları sıralı ve dinleyiciye uygun aktarma.",
+yas:"Basit olay sıralama 4–5 yaş; karakterlerin iç durumlarına kendiliğinden değinme 6–7 yaştan itibaren belirginleşir.",
+malz:"Metinsiz resimli hikâye kitabı (8–15 sayfa); duygu ve çatışma içeren kalabalık sosyal sahne resmi (park, doğum günü, sınıf); ergen için tek kare karikatür ya da kısa çizgi roman.",
+adim:[
+"Kitabı birlikte açın: “Bu kitapta yazı yok, hikâyeyi birlikte anlatalım.” İlk 2 sayfayı siz anlatın (karakterlerin duygularını da söyleyerek), sonra çocuğa bırakın.",
+"Sayfa aralarında sorun: “Burada ne hissediyor? Neden? Şimdi ne düşünüyordur?”",
+"Sosyal sahne resmi: “Burada neler oluyor?” Ardından: “Bu çocuk neden ağlıyor? Bu ikisi ne konuşuyor olabilir?”",
+"Olay anlatımı: “Son doğum gününü ya da okulda başına gelen komik bir olayı anlatır mısın?”"
+],
+bak:[
+"Yalnız nesne ve eylem sayma (“araba, ağaç, çocuk”) ya da sosyal-duygusal yorum.",
+"Zihinsel durum sözcükleri: sanıyor, istiyor, şaşırdı, fark etmedi.",
+"Bağlantılı ve sıralı mı; dinleyiciye kim, nerede bilgisini veriyor mu?",
+"Ayrıntıya takılma; anlatırken size bakıp jest kullanıyor mu?"
+],
+p:["Sıralı ve bağlantılı; karakterlerin duygu ve niyetlerini kendiliğinden belirtir.",
+"Olayı anlatır ama duygu ve niyet yalnız sorulunca gelir; ya da ayrıntıya takılır.",
+"Nesne/eylem sıralar; sosyal-duygusal içerik yok ya da anlatı belirgin biçimde bağlantısız."],
+tuz:[
+"Dil bozukluğu ve zihinsel yetersizlikte anlatı yapısı zayıftır ama duygu yükleme çoğunlukla korunur.",
+"Kitap ya da resmi tanıyorsa ezberden anlatabilir; mümkünse yeni bir malzeme kullanın."
+]
+},
+{
+id:"zk", t:"Zihin kuramı: yanlış inanç ve gaf", k:["A1","A3"], d:[2,3,4], dk:"5–8 dk",
+ne:"Başkasının kendisinden farklı (yanlış) bir inanca sahip olabileceğini anlama (birinci derece), birinin başkası hakkında ne düşündüğünü çıkarma (ikinci derece) ve sosyal gafı fark etme.",
+yas:"Birinci derece yanlış inanç ~4–5 yaş; ikinci derece ~6–7 yaş; gafı fark etme ~9–11 yaş.",
+malz:"Tanıdık bir kutu (ör. boya kalemi kutusu) ve içine konmuş farklı nesne (düğme, küçük araba); iki figür, top, kutu ve sepet.",
+adim:[
+"Her görevde önce kontrol sorularını sorun (bellek ve dil anlama). Kontrol sorusu başarısızsa görev geçersizdir; sonucu “değerlendirilemedi” sayın.",
+"Test sorusunun ardından mutlaka “Neden?” diye sorun. Gerekçede zihinsel durum dili arayın (bilmiyor, görmedi, sanıyor).",
+"Doğru yanıt + uygun gerekçe = geçti. Doğru yanıt + gerekçe yok = kısmi.",
+"Sözel yükü azaltmak için hikâyeleri figürlerle canlandırın.",
+"Yaşa uygun olandan başlayın; geçerse bir üst düzeye çıkın."
+],
+it:[
+{y:"4+", tur:"Beklenmedik içerik", m:"Kalem kutusunu gösterin: “Sence bunun içinde ne var?” (beklenen: kalem). Kutuyu açın, içinden düğmeler çıksın; kapatın.", s:["Kontrol: “Şimdi içinde ne var?” (düğme)","Test: “Annen gelse, kutuyu açmadan görse, içinde ne var der?”","Ek: “Sen ilk gördüğünde içinde ne var sanmıştın?”"], b:"“Kalem der.” Çünkü annesi içini görmedi.", h:"“Düğme der.” (kendi bildiğini başkasına yükleme)"},
+{y:"4+", tur:"Beklenmedik yer", m:"Figürlerle canlandırın: Ali topu sepete koyar ve odadan çıkar. Ali yokken Ayşe topu sepetten alıp kutuya koyar. Ali geri gelir.", s:["Kontrol: “Top şimdi nerede?” “Ali çıkarken top neredeydi?”","Test: “Ali topu nerede arayacak?”","Gerekçe: “Neden orada arayacak?”"], b:"Sepette arar; çünkü Ayşe'nin topu taşıdığını görmedi.", h:"Kutuda arar (topun gerçek yeri)."},
+{y:"6–7+", tur:"İkinci derece", m:"Elif ile Can parktadır. Dondurmacı “Akşama kadar buradayım” der. Elif para almak için eve gider. O gidince dondurmacı Can'a “Fikrimi değiştirdim, okulun önüne gidiyorum” der. Dondurmacı yolda Elif'in evinin önünden geçer ve Elif'e de okulun önüne gideceğini söyler. Can bunu görmez. Sonra Can, Elif'in evine gider; annesi “Elif dondurma almaya çıktı” der.", s:["Kontrol: “Dondurmacı şimdi nerede?” “Elif dondurmacının nereye gittiğini biliyor mu?” “Can, dondurmacının Elif'le konuştuğunu biliyor mu?”","Test: “Can, Elif'in dondurma almak için nereye gittiğini düşünür?”","Gerekçe: “Neden?”"], b:"Parka; çünkü Can, dondurmacının Elif'e de söylediğini bilmiyor.", h:"Okulun önüne (gerçek bilgiye dayanma) ya da gerekçesiz yanıt."},
+{y:"9+", tur:"Gaf", m:"Deniz yeni taşındığı okulda sınıf için kurabiye yapmış, getirip masaya koymuş. Sınıftan Ece, kurabiyeleri kimin getirdiğini bilmeden “Iyy, bunlar hiç güzel görünmüyor, kim getirdi bunları?” demiş.", s:["Kontrol: “Kurabiyeleri kim getirdi?”","“Birisi söylememesi gereken bir şey söyledi mi? Kim?”","“Neden söylememeliydi?”","“Ece kurabiyeleri Deniz'in getirdiğini biliyor muydu?”","“Deniz nasıl hissetmiştir?”"], b:"Ece'nin sözü Deniz'i üzmüş olabilir; Ece bilmeden söyledi (kasıtsız).", h:"Gafı fark etmez ya da Ece'nin kasten kırdığını düşünür."}
+],
+bak:[
+"Kontrol sorularını geçip test sorusunda başarısız olma.",
+"Gerekçede olgusal açıklama (“çünkü top orada”) ya da zihinsel durum dili.",
+"Gafta niyet (bilerek/bilmeden) ayrımı."
+],
+p:["Yaşa uygun düzeyi geçer, zihinsel durum diliyle gerekçelendirir.",
+"Doğru yanıt ama gerekçe yok ya da yalnız olgusal; ya da bir alt düzeyi geçer.",
+"Kontrol sorularını geçmesine karşın yaşa uygun düzeyde başarısız."],
+tuz:[
+"Sözel zekâsı yüksek OSB'li çocuklar birinci ve ikinci derece görevleri geçebilir; geçmek OSB'yi dışlamaz. Gerçek etkileşimdeki bakış açısı alma (sohbet, anlatı) daha belirleyicidir.",
+"Zihinsel yetersizlik ve dil bozukluğunda başarısızlık zihinsel yaşa ve dile bağlı olabilir.",
+"DEHB'ye bağlı dikkat hatalarını kontrol sorularıyla ayırın."
+]
+},
+{
+id:"mizah", t:"Şaka, ironi, mecaz ve deyim anlama", k:["A1","A2"], d:[1,2,3,4], dk:"5–10 dk",
+ne:"Söylenen ile kastedilen arasındaki farkı anlama: uyumsuzluk mizahı, bilmece ve kelime oyunu, beyaz yalan, ironi ve iğneleme, mecaz, deyim, atasözü, fıkra. Konuşanın niyetini çıkarma becerisini (pragmatik dil) sınar.",
+yas:"Uyumsuzluk mizahı 18 ay–3 yaş; bilmece ve kelime oyunu 6–8 yaş; beyaz yalan 6–8 yaş; basit ironi 6–8 yaş (iğnelemenin amacını açıklama 9–10 yaş); mecaz 7–9 yaş; deyimler 9–12 yaşta hızla gelişir; atasözü yorumlama 11–12 yaş ve sonrası. Türkçe için standart norm verisi sınırlıdır; aralıklar yaklaşıktır.",
+malz:"Ek malzeme gerekmez; maddeleri bu karttan okuyun.",
+adim:[
+"Önce sözel kapasiteyi kestirin (konuşma düzeyi, okul başarısı). Sözel maddeler yalnız akıcı konuşan çocukta (Düzey 3–4) anlamlıdır; Düzey 1–2'de yalnız 1. maddeyi (uyumsuzluk mizahı) kullanın.",
+"Doğal fırsatla başlayın: muayene sırasında hafif bir espri yapın (“Bu oyuncaklar benden yaşlı, yakında emekli olacaklar”). Gülümsüyor, şaşırıyor ya da düzeltiyor mu?",
+"Maddeleri yaşa göre, sakin ve doğal bir tonla okuyun. Her maddeden sonra önce “Ne demek istedi?”, sonra “Neden öyle söyledi?” diye sorun.",
+"İroni maddelerinde tonlamayı abartmayın; önce bağlamdan anlayıp anlamadığına bakın. Anlamazsa iğneleyici tonla yeniden okuyun; yalnız tonla anlıyorsa “kısmi” kaydedin.",
+"Her maddeyi kaydedin: Anladı (niyeti açıklar) / Kısmi (doğru ama gerekçesiz ya da ipucuyla) / Harfiyen (sözcük anlamıyla yorumlar).",
+"Çocuğun kendiliğinden mizahını not edin: şaka yapıyor mu, kime, nasıl; aynı şakayı tekrar tekrar mı yapıyor; başkaları gülmeyince fark ediyor mu?"
+],
+it:[
+{y:"18 ay+", tur:"Uyumsuzluk mizahı", m:"Ciddi bir yüzle bardağı şapka gibi başınıza koyun ya da ayakkabıyı kulağınıza götürüp “Alo?” deyin. Daha büyük çocukta adını bilerek yanlış söyleyin.", s:["Söz gerekmez; tepkiyi izleyin."], b:"Gülümseyerek yüzünüze bakar, güler ya da düzeltir (“O ayakkabı!”).", h:"Tepkisiz kalır ya da yalnız şaşkınlıkla nesneye bakar; ciddi ciddi düzeltir, gülmez."},
+{y:"6+", tur:"Bilmece", m:"“Dişleri var ama hiç ısırmaz, saçları düzeltir. Nedir?” (tarak) — “Dört ayağı var ama hiç yürümez. Nedir?” (masa)", s:["“Neden ‘ayağı var’ dedim?”"], b:"Bilir ya da ipucuyla bulur; sözcüğün iki anlamını açıklar.", h:"“Masa yürümez ki, ayağı yok” gibi itiraz; iki anlamı kavrayamama."},
+{y:"6+", tur:"Beyaz yalan", m:"Ece'nin babaannesi ona örgü bir kazak örmüş. Ece kazağın rengini hiç beğenmemiş. Babaannesi “Beğendin mi?” diye sormuş; Ece “Çok güzel, çok teşekkür ederim!” demiş.", s:["“Ece doğru mu söyledi?”","“Neden öyle dedi?”"], b:"Doğru söylemedi; babaannesi üzülmesin, emeğine saygı için.", h:"“Yalan söyledi, yalan kötüdür” (niyeti görmeden kural) ya da “Kazak güzelmiş.”"},
+{y:"7+", tur:"Kelime oyunu", m:"Öğretmen öğrencisine “Yarın yüz yüze konuşalım” demiş. Öğrenci “Ama öğretmenim, ben yüzme bilmiyorum” demiş.", s:["“Bu neden komik?”"], b:"“Yüz” sözcüğünün iki anlamını (yüz/yüzmek) açıklar.", h:"Komikliği göremez ya da yalnız “Yüzme bilmiyor” diye tekrarlar."},
+{y:"7+", tur:"İroni", m:"Mert resim yaparken su bardağını devirmiş; bütün resimler ıslanmış, masa göle dönmüş. Ablası odaya girip bakmış ve “Vay, ne kadar da dikkatlisin!” demiş.", s:["“Ablası Mert'in dikkatli olduğunu mu düşünüyor?”","“Neden öyle dedi?”"], b:"Hayır, dikkatsiz olduğunu düşünüyor; dalga geçiyor ya da kızgınlığını belli ediyor.", h:"“Evet, dikkatli dedi.”"},
+{y:"8+", tur:"Mecaz", m:"Selin'in öğretmeni sınıfa girince “Bu sınıf tam bir arı kovanı!” demiş.", s:["“Sınıfta arı mı var?”","“Öğretmen ne demek istedi?”"], b:"Sınıf çok gürültülü, herkes bir yerde, vızıltı gibi ses var.", h:"Gerçek arılar olduğunu düşünür ya da yorum yapamaz."},
+{y:"8+", tur:"Mecazlı şaka", m:"Annesi pencereyi açarken “Bugün hava çok ağır” demiş. Oğlu sormuş: “Kaç kilo anne?”", s:["“Bu neden komik?”","“Annesi ne demek istemişti?”"], b:"Annesi havanın bunaltıcı olduğunu kastetmiş; çocuk “ağır”ı kilo sanmış.", h:"Çocuğun sorusunu mantıklı bulur; havanın ağırlığını açıklamaya çalışır."},
+{y:"9+", tur:"Deyimler", m:"Sırayla sorun: “Kulak misafiri olmak”, “Etekleri zil çalmak”, “Gözden düşmek”, “Pireyi deve yapmak”, “Dilini yutmak”, “Burnu havada olmak” — her biri ne demek?", s:["“Ne demek?”","“Bunu kim, ne zaman söyler?”","Bilmiyorsa: “Sence ne anlama gelebilir?”"], b:"6 deyimin en az 4'ünü açıklar ya da bağlamdan doğru çıkarım yapar.", h:"Çoğunu sözcük anlamıyla açıklar (“Eteğinde zil var”)."},
+{y:"10+", tur:"İğneleme", m:"Kerem sınava hiç çalışmamış ve 30 almış. Arkadaşı Burak karneye bakıp “Helal olsun, sen dahisin!” demiş.", s:["“Burak, Kerem'in gerçekten dahi olduğunu mu düşünüyor?”","“Neden öyle dedi? Kerem ne hissetmiş olabilir?”"], b:"Dalga geçiyor, iğneliyor; Kerem utanmış ya da kırılmış olabilir.", h:"“Evet, dahi dedi” ya da niyeti ve duyguyu açıklayamama."},
+{y:"12+", tur:"Atasözü", m:"“Damlaya damlaya göl olur.”", s:["“Ne demek?”","“Hangi durumda söylenir?”","“Kendi hayatından bir örnek verir misin?”"], b:"Küçük birikimler zamanla büyük sonuç verir; harçlık biriktirme ya da her gün biraz ders çalışma örneği.", h:"Yağmur, su damlası, göl üzerinden somut açıklama."},
+{y:"12+", tur:"Fıkra", m:"Nasreddin Hoca komşusundan bir kazan ödünç almış; geri verirken içine küçük bir tencere koymuş: “Kazanın doğurdu” demiş. Komşu sevinip tencereyi almış. Bir süre sonra Hoca kazanı yine ödünç almış ama geri getirmemiş. Komşu sorunca “Kazanın öldü” demiş. Komşu “Kazan ölür mü?” diye itiraz edince Hoca: “Doğurduğuna inandın da öldüğüne neden inanmıyorsun?” demiş.", s:["“Bu neden komik?”","“Hoca ne yapmak istedi?”","“Komşu neden tencereyi sorgulamadan almıştı?”"], b:"Komşunun işine gelene inandığını, Hoca'nın bunu ona ders vermek için kullandığını açıklar.", h:"“Kazan doğurmaz” diyerek mantık hatasına takılır; çıkar ve niyet boyutunu kavrayamaz."}
+],
+bak:[
+"Harfiyen yorum (“Annesi temiz çalıştığını düşünüyor”).",
+"Niyet yerine kural odaklı yanıt (“Yalan söylemek yanlıştır”).",
+"Gerekçede zihinsel durum dilinin yokluğu.",
+"Mizahı yalnız fiziksel, şakşakçı düzeyde anlama; gülmenin bağlama uymaması."
+],
+p:["Yaşına ve dil düzeyine uygun maddelerin çoğunda niyeti anlar ve açıklar.",
+"Bazı maddelerde harfiyen; ya da doğru yanıtı gerekçelendiremez veya yalnız tonlama ipucuyla anlar.",
+"Yeterli sözel kapasiteye karşın yaşa uygun maddelerin çoğunda harfiyen yorum ya da niyeti anlamama."],
+tuz:[
+"Tanı yalnızca bu karta dayandırılamaz. Dil bozukluğu, zihinsel yetersizlik, sınır zekâ ve işitsel işlemleme güçlüğünde de harfiyen yorum görülür; güçlüğün sözel kapasiteyle orantılı olup olmadığına bakın.",
+"Deyim ve atasözü bilgisi kültür, okuma alışkanlığı ve aile ortamına bağlıdır; bilmemek anlamamak değildir. Bilinmeyen deyimde bağlamdan çıkarım isteyin.",
+"İki dilli ya da göçmen çocuklarda dikkatli yorumlayın; ergende motivasyon ve dikkati gözetin.",
+"Sözel yeteneği yüksek OSB'li ergen deyimleri ezberden bilebilir ama canlı etkileşimde (sizin esprinizde) zorlanabilir; doğal mizah gözlemi bu nedenle önemlidir."
+]
+},
+{
+id:"duygu", t:"Duygu ve arkadaşlık görüşmesi", k:["A1","A3"], d:[3,4], dk:"8–10 dk",
+ne:"Duyguları tanımlama ve kendi deneyimini anlatma; arkadaşlık, yalnızlık ve akran ilişkilerine dair anlayış; içgörü.",
+yas:"Düzey 3 (yaklaşık 6–7 yaştan itibaren) ve Düzey 4.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Sohbet havasında sorun; yanıtın içeriği kadar niteliğine bakın: kendi deneyiminden mi anlatıyor, genel ya da ezber tanım mı veriyor?",
+"Duygular: “Seni en çok ne mutlu eder? Mutlu olduğunu nereden anlarsın, içinde nasıl bir his olur?” Aynı soruları korku-endişe, öfke ve üzüntü için sorun.",
+"Başkasının duygusu: “Annenin ya da arkadaşının üzgün olduğunu nereden anlarsın? O zaman ne yaparsın?”",
+"Arkadaşlık: “Arkadaşın var mı? Adları ne? Birlikte ne yaparsınız? Okul dışında görüşür müsünüz?” “Bir arkadaşı sınıftaki diğer çocuklardan ayıran ne?”",
+"Sorunlar: “Arkadaşlarınla anlaşmazlık olur mu? Nasıl çözersin? Sana kızan ya da alay eden oluyor mu?”",
+"Yalnızlık: “Hiç yalnız hissettiğin olur mu? Ne zaman? O zaman ne yaparsın?”",
+"Ergen: “Arkadaşların seni nasıl anlatır?” “Biriyle sevgili olmak nasıl bir şey sence?” “Gelecekte nasıl bir hayat isterdin, nerede, kimlerle?”",
+"Kendi zorlukları: “Başka çocukların kolayca yaptığı ama senin zorlandığın şeyler var mı?”"
+],
+bak:[
+"Tanımlar kişisel mi, genel ya da ezber mi?",
+"Duyguların bedensel ve içsel yönünü tarif edebilme.",
+"Arkadaşlığı karşılıklılık üzerinden mi tanımlıyor (“birbirimize yardım ederiz”), yoksa somut düzeyde mi (“bana kızmayan”)?",
+"Arkadaş adı veriyor ama ilişki gerçekte var mı? Ebeveyn ve öğretmenle doğrulayın.",
+"Kendini başkalarının gözünden tarif edebilme; konuşurken duygulanım uyumu."
+],
+p:["Duyguları kişisel deneyimle, ayrıntılı anlatır; arkadaşlığı karşılıklılık üzerinden tanımlar; içgörü yaşa uygun.",
+"Yanıtlar genel ya da yüzeysel; kişisel örnek sınırlı; arkadaşlık kavramı somut düzeyde.",
+"Duygu ve arkadaşlık anlayışı belirgin sınırlı ya da olağandışı; ilişkileri ve kendi rolünü tanımlayamıyor."],
+tuz:[
+"Depresyon, kaygı ve travma yanıtları etkiler.",
+"Ergen ebeveyn yanında açılmayabilir; bu bölümü ebeveynsiz yapın.",
+"Görüşmede kendine zarar düşüncesi ya da zorbalık belirirse Eşlik eden durumlar kartına ve güvenlik değerlendirmesine geçin.",
+"Arkadaşlık bilgisini üçüncü kaynaktan (öğretmen) doğrulayın."
+]
+},
+{
+id:"iliski", t:"İlişkiler ve akran etkileşimi", k:["A3"], d:[1,2,3,4], dk:"Öykü",
+ne:"Yaşa uygun ilişkiler geliştirme ve sürdürme, akranlara ilgi, davranışı bağlama göre ayarlama, hayali oyunu paylaşma. Klinikte akran gözlemi çoğunlukla mümkün olmadığından bu ölçüt ağırlıkla öyküye, öğretmen bilgisine ve gerekirse okul gözlemine dayanır.",
+yas:"Akranlara ilgi 2 yaşta; paralel oyun 2–3 yaş; ortak ve paylaşılan oyun 3–4 yaş; yakın arkadaşlıklar okul çağında.",
+malz:"Öğretmen bilgi formu ya da ölçeği (ör. SRS-2 öğretmen formu).",
+adim:[
+"Bekleme salonunda başka çocuklar varsa ilgisini gözleyin: bakma, yaklaşma, yan yana oyun.",
+"Ebeveyne sorun: “Parkta başka çocuklara ilgi gösterir mi? Nasıl yaklaşır? Onlarla mı oynar, yanlarında kendi oyununu mu sürdürür? Kardeşiyle ve kuzenleriyle nasıl oynar? Doğum günlerine çağrılır mı?”",
+"Bağlama uyum: “Misafirlikte, okulda ve evde davranışını ortama göre ayarlayabiliyor mu? Büyüklerle ve çocuklarla aynı biçimde mi konuşur?”",
+"Öğretmenden bilgi alın: akran etkileşimi, teneffüs davranışı, grup oyunlarına katılım.",
+"Gerekirse okul ya da anaokulu gözlemi planlayın (rehber öğretmen ve RAM iş birliği)."
+],
+bak:[
+"Akranlara ilgisizlik ya da ilgi olup yaklaşımı bilememe (itme, sarılma, aynı soruyu sorma).",
+"Yalnız yetişkinlerle ya da çok küçük çocuklarla anlaşma.",
+"Kuralları hep kendisinin koyduğu oyunlar; ortam kurallarını ve sosyal hiyerarşiyi anlamama."
+],
+p:["Yaşa uygun akran ilgisi ve karşılıklı ilişkiler; bağlama uyum.",
+"Akran ilgisi var ama ilişkiler yüzeysel, kısa süreli ya da çatışmalı; bağlama uyum sınırlı.",
+"Akranlara belirgin ilgisizlik ya da ilişki kuramama; davranışı bağlama göre ayarlayamama."],
+tuz:[
+"Henüz okul öncesine başlamamış, sosyal deneyimi sınırlı çocuk.",
+"Kaygı ve sosyal geri çekilme: ilgi var, kaçınma var.",
+"DEHB'de dürtüsellik akran reddine yol açar; sosyal anlayış korunmuş olabilir.",
+"Zorbalığa uğrama."
+]
+},
+{
+id:"kamuflaj", t:"Kamuflaj, içgörü ve kız fenotipi", k:["A1","A3"], d:[3,4], dk:"5 dk",
+ne:"Özellikle ergenlerde, kızlarda ve sözel becerisi iyi çocuklarda belirtilerin öğrenilmiş stratejilerle gizlenmesi. Muayenede “normal görünme” riskine karşı sorgulanır.",
+yas:"Okul çağı ve ergenlik.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Ergene ebeveynsiz sorun: “Başkalarıyla birlikteyken nasıl davranman gerektiğini düşünüp planladığın olur mu?” “Ne söyleyeceğini önceden prova eder misin?” “Başkalarını (arkadaşlarını, dizi karakterlerini) izleyerek nasıl davranacağını öğrendin mi?” “Okuldan sonra çok yorulup yalnız kalmaya ihtiyaç duyar mısın?” “Okuldaki sen ile evdeki sen arasında fark var mı?”",
+"Ebeveyne: “Okulda sorunsuz denen ama eve gelince patlayan bir çocuk mu?” “Arkadaşlıklarını bir arkadaşını taklit ederek mi sürdürüyor?”",
+"Muayene içinde: kalıplaşmış sohbet açılışları ve ezber sorular (“Nasılsınız, iyi misiniz?”) ardından kopukluk; bakışın mekanik zamanlaması; gülümsemenin karşılıklılıktan çok kural gibi kullanımı.",
+"Kız fenotipi: ilgi alanı yaşa uygun görünür (hayvanlar, ünlüler, kitap serileri, çizim) ama yoğunluk, ayrıntı ve sınıflandırma düzeyi olağandışıdır; tek bir en yakın arkadaşa bağımlılık; pasif uyum; yeme ve duyusal hassasiyetler."
+],
+bak:[
+"Tarif edilen bilişsel çaba ve tükenme.",
+"Okul ile ev arasındaki fark.",
+"Sohbet uzadıkça ya da yapılandırılmamış konuya geçince güçlüğün belirginleşmesi."
+],
+p:["Belirgin kamuflaj öyküsü ya da bulgusu yok.",
+"Bazı kamuflaj stratejileri ve okul sonrası yorgunluk tarif ediliyor.",
+"Yaygın, yorucu kamuflaj stratejileri; muayenedeki uyumlu görünüm öykü ve üçüncü kaynakla çelişiyor."],
+tuz:[
+"Sosyal kaygıda da prova ve kaçınma vardır; ancak sosyal anlayış sağlamdır ve korku ön plandadır.",
+"Kamuflaj tek başına tanı koydurmaz; muayenedeki olumsuz bulguyu yorumlamaya yardım eder."
+]
+},
+{
+id:"stereotipi", t:"Stereotipiler ve tekrarlayıcı nesne kullanımı", k:["B1"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"El çırpma, parmak oynatma, sallanma, dönme, parmak ucunda zıplama, yüz buruşturma; nesneleri dizme, döndürme, açıp kapama, parçalarla uğraşma. Kalıp dil için Konuşmanın niteliği kartına bakın.",
+yas:"3 yaş altında kısa süreli basit stereotipiler tipik gelişimde de görülebilir.",
+malz:"Tekerlekli araba, açılıp kapanan kutu, dizilebilir küçük nesneler.",
+adim:[
+"Tüm muayene boyunca izleyin; özellikle heyecan (baloncuk, sürpriz), bekleme ve geçiş anlarında.",
+"1–2 dakikalık yapılandırılmamış süre bırakın (siz ebeveynle konuşurken); stereotipiler bu sırada belirginleşir.",
+"Ebeveynden telefondaki ev videosunu isteyin (heyecanlandığında, ekran izlerken).",
+"Öyküde sorun: ne zamandan beri, ne sıklıkta, hangi durumda; durdurulabiliyor mu?"
+],
+bak:[
+"Hareketin tipi, sıklığı ve tetikleyicisi (heyecan, kaygı, sıkılma); durdurulmaya tepki.",
+"Nesneleri işlevine göre değil, dizerek, döndürerek ya da gözünün önünde tutup bakarak kullanma.",
+"Aynı eylemi defalarca tekrarlama (kapı ya da ışık açıp kapama)."
+],
+p:["Stereotipi ya da tekrarlayıcı nesne kullanımı yok.",
+"Ara sıra ya da yalnız yoğun heyecanda hafif hareketler; kısa süreli dizme.",
+"Belirgin ve sık stereotipiler ya da baskın tekrarlayıcı nesne kullanımı."],
+tuz:[
+"Tikler ani, öncül dürtülü ve değişkendir; stereotipiler daha ritmik ve kalıplıdır.",
+"Zihinsel yetersizlik, görme ve işitme kaybında stereotipi sıktır.",
+"Sosyal iletişim korunmuşsa stereotipik hareket bozukluğu ayrı bir tanıdır.",
+"Kızlarda daha incelikli olabilir (saç döndürme, parmak oynatma)."
+]
+},
+{
+id:"aynilik", t:"Aynılık, rutinler ve geçiş sınaması", k:["B2"], d:[1,2,3,4], dk:"2–3 dk",
+ne:"Değişikliğe tahammülsüzlük, katı rutinler, ritüelleşmiş davranışlar, geçişlerde aşırı zorlanma ve katı düşünce biçimi.",
+yas:"2–4 yaşta rutin ısrarı gelişimseldir; şiddet ve kapsam belirleyicidir.",
+malz:"Çocuğun keyif aldığı bir oyuncak.",
+adim:[
+"Geçiş sınaması: çocuk sevdiği oyuncakla oynarken “Şimdi bunu kaldırıyoruz, başka bir şey yapacağız” deyin; tepkisini ve toparlanma süresini kaydedin.",
+"Küçük kural ihlali: çocuğun dizdiği nesnelerden birinin yerini değiştirin ya da oyunun kuralını değiştirin (“Bu sefer arabalar geri geri gitsin”).",
+"Beklenmedik değişiklik: muayenenin sırasını ya da oturduğu sandalyeyi değiştirin.",
+"Öyküde sorun: “Aynı yol, aynı tabak-bardak, aynı kıyafet ya da aynı sıralama konusunda ısrarı var mı? Eşyaların yeri ya da plan değişince ne olur? Bazı şeyleri belli bir sırayla yapmak zorunda mı? Aynı soruyu tekrar tekrar sorar mı?”",
+"Okul çağında: kurallara aşırı katı bağlılık, doğru-yanlış tartışmaları, esneklik gerektiren durumlarda öfke."
+],
+bak:[
+"Tepkinin şiddeti ve süresi; uyarı ya da açıklama ile yatışıyor mu?",
+"Öngörülebilirlik ihtiyacı; ritüeller."
+],
+p:["Değişikliğe yaşa uygun tolerans; kısa itirazdan sonra uyum.",
+"Belirgin zorlanma ama uyarı ya da ipucuyla toparlanır; birkaç katı rutin.",
+"Küçük değişikliklere aşırı sıkıntı ya da öfke, uzun süren toparlanma; işlevselliği etkileyen katı rutinler."],
+tuz:[
+"OKB'de ritüeller obsesyonlara bağlıdır, kaygıyı azaltmaya yöneliktir ve çoğunlukla istenmeyen olarak yaşanır.",
+"Kaygı bozukluklarında belirsizliğe tahammülsüzlük benzer görünebilir.",
+"Yorgunluk, açlık ve uykusuzluk tepkiyi artırır."
+]
+},
+{
+id:"ilgi", t:"Sınırlı ve yoğun ilgiler", k:["B3"], d:[1,2,3,4], dk:"3 dk",
+ne:"Yoğunluğu ya da odağı bakımından olağandışı ilgiler: sıra dışı nesnelere bağlanma, dar ve yoğun ilgi alanları, olgu biriktirme.",
+yas:"Tüm yaşlar.",
+malz:"Ek malzeme gerekmez.",
+adim:[
+"Sorun: “En çok neyle ilgilenirsin, neyle oynarsın? Hakkında neler biliyorsun?” Ayrıntı düzeyine, sınıflandırmaya ve olgu ezberine bakın.",
+"Konu değiştirme sınaması: ilgi alanından konuşurken başka bir konuya geçin. Çocuk geri dönüyor mu, kaç kez?",
+"Ebeveyne: “Bu ilgiye ne kadar zaman ayırır? Başka bir şeye yönlendirince ne olur? Herkesle bu konuyu mu konuşur?”",
+"Küçük çocukta: alışılmadık nesnelere bağlılık (ip, şişe kapağı, belli bir kablo); harfler, sayılar, logolar, bayraklar, dönen nesneler; aynı videoyu ya da sahneyi defalarca izleme."
+],
+bak:[
+"İçeriğin olağandışılığı ve/veya yaşa uygun içerikte aşırı yoğunluk.",
+"Paylaşma biçimi: karşıdakinin ilgisini gözetmeden mi?"
+],
+p:["Yaşa uygun ilgiler; çeşitlilik ve esneklik var.",
+"Yoğun bir ilgi alanı var ama esneklik kısmen korunuyor.",
+"Dar ya da olağandışı ve baskın ilgiler; diğer etkinliklerin ve etkileşimin önüne geçiyor."],
+tuz:[
+"Yoğun hobisi olan tipik ya da üstün yetenekli çocuk ilgisini sosyal olarak paylaşır, karşıdakinin ilgisini izler.",
+"Ekran kaynaklı yoğun ilgiler.",
+"Kızlarda ilgi içeriği tipik görünebilir; yoğunluğa bakın.",
+"Küçük yaşta erken okuma (hiperleksi) ve harf-rakam ilgisi dikkat çekicidir."
+]
+},
+{
+id:"duyusal", t:"Duyusal tepkiler", k:["B4"], d:[1,2,3,4], dk:"Tüm muayene",
+ne:"Duyusal girdiye aşırı ya da az tepki; çevrenin duyusal yönlerine olağandışı ilgi.",
+yas:"Tüm yaşlar.",
+malz:"Farklı dokulu nesneler (yumuşak ve pürüzlü top, oyun hamuru), ses çıkaran oyuncak.",
+adim:[
+"Gözleyin: koklama, ağza götürme, yalama; yan gözle ya da çok yakından bakma; ışık, dönen tekerlek ve su ilgisi; dokunma arayışı; kulak kapatma; belli seslere aşırı tepki.",
+"Farklı dokulu nesneler sunun; ses çıkaran oyuncağı ani çalıştırın.",
+"Öyküde sorun: ağrıya, sıcağa ya da soğuğa kayıtsızlık; kıyafet etiketi, saç-tırnak kesme, diş fırçalama ve banyo tepkisi; yemekte doku, renk ya da marka seçiciliği; belli seslere (blender, el kurutma makinesi, bebek ağlaması) tepki; dönme ve sallanma arayışı.",
+"Ayrıntılı değerlendirme gerekiyorsa Duyu Bütünleme el kitabına ve ergoterapist değerlendirmesine başvurun."
+],
+bak:[
+"İşlevselliği ve sosyal katılımı ne ölçüde kısıtlıyor (kalabalıktan kaçma, yemek çeşitliliği)?"
+],
+p:["Belirgin duyusal farklılık yok.",
+"Birkaç alanda hafif ya da orta düzeyde farklılık; işlevselliği sınırlı etkiliyor.",
+"Belirgin ve yaygın aşırı/az tepki ya da olağandışı duyusal ilgi."],
+tuz:[
+"Duyusal farklılıklar DEHB, kaygı, zihinsel yetersizlik, prematürite öyküsü olan ve tipik gelişen çocuklarda da görülür; tek başına OSB'yi göstermez.",
+"Seslere tepkisizlik işitme kaybıyla karışabilir."
+]
+},
+{
+id:"oyku", t:"Ebeveyn görüşmesi: odaklı öykü", k:["X"], d:[1,2,3,4], dk:"15–20 dk", noScore:true,
+ne:"DSM-5-TR ölçütleri “şimdi ya da geçmişte” karşılanabilir. Muayenede görülmeyen davranışlar ve erken gelişim dönemi için öykü vazgeçilmezdir. Ayrıntılı gelişim öyküsü için gelişim öyküsü formunuzu kullanın.",
+yas:"Tüm yaşlar.",
+malz:"Gelişim öyküsü formu, ölçek sonuçları, önceki raporlar.",
+adim:[
+"Başvuru nedeni ve ilk endişe: “İlk ne zaman, neyi fark ettiniz?”",
+"Gerileme: “Önce yapıp sonra kaybettiği bir beceri oldu mu (sözcük, jest, göz teması, oyun)? Ne zaman? Ardından neler oldu?”",
+"En belirgin dönem: okul çağındaki çocuk ve ergende “4–5 yaşındayken … nasıldı?” diye sorun. KTD bulguları geçmişte daha belirgin olabilir.",
+"A ölçütleri için somut sorular: “Bir şey istediğinde nasıl ister? İlginç bir şey gördüğünde size gösterir mi? Adını söyleyince döner mi? Taklit eder mi, evcilik oynar mı? Başka çocuklara ilgisi nasıl?”",
+"B ölçütleri: stereotipiler, rutinler, ilgiler ve duyusal özellikler (ilgili kartlardaki sorular).",
+"Temsil edicilik: muayene sonunda “Bugün gördüğümüz evdeki davranışına benziyor muydu? Daha iyi mi, daha kötü mü?”",
+"Aile öyküsü: OSB, dil gecikmesi, zihinsel yetersizlik, epilepsi, genetik sendrom, psikiyatrik hastalık; akraba evliliği.",
+"Gebelik, doğum ve tıbbi öykü: prematürite, yenidoğan yoğun bakım, nöbet, uyku, beslenme, kabızlık; işitme ve görme taramaları. Ekran süresi ve başlama yaşı (bağlam bilgisi).",
+"Okul ve kreş: öğretmen gözlemleri, önceki raporlar, RAM süreci."
+],
+bak:[], p:[], tuz:[
+"Ebeveynin yorum içeren yanıtlarını (“göz teması var”, “arkadaşları çok”) somut örneklerle doğrulayın.",
+"İki ebeveynin gözlemleri farklıysa ikisini de kaydedin."
+]
+},
+{
+id:"fizik", t:"Fizik ve nörolojik muayene", k:["X"], d:[1,2,3,4], dk:"5–10 dk", noScore:true,
+ne:"Eşlik eden tıbbi durumları ve kırmızı bayrakları yakalamak için her çocukta yapılır.",
+yas:"Tüm yaşlar.",
+malz:"Mezura, persentil eğrileri; olanak varsa Wood lambası.",
+adim:[
+"Baş çevresi (persentil): mikrosefali, makrosefali, baş büyümesinde yavaşlama (kızda Rett sendromunu düşündürür).",
+"Boy ve kilo.",
+"Dismorfik bulgular (yüz, el, kulak); büyük kulak ve uzun yüz (Frajil X).",
+"Deri: café-au-lait lekeleri (NF1), hipopigmente lekeler (tüberoskleroz; Wood lambası), anjiyofibrom.",
+"Nörolojik: tonus (hipotoni), yürüme, parmak ucu yürüme, ince ve kaba motor beceriler, asimetri; el yıkama ya da ovalama benzeri stereotipiler (Rett).",
+"İşitme ve görme: yaşa uygun objektif işitme testi (OAE, BERA ya da odyometri) her çocukta; göz muayenesi.",
+"Kendine zarar izleri ve ihmal bulguları."
+],
+bak:[
+"Kırmızı bayraklar: dil ya da sosyal beceride gerileme (özellikle 3 yaş sonrası ya da motor kayıpla birlikte); nöbet ya da nöbet şüphesi; mikrosefali ya da baş büyümesinde duraklama; fokal nörolojik bulgu; nörokutanöz bulgular; belirgin dismorfi; işitme kaybı şüphesi; ciddi beslenme ve büyüme sorunu; istismar ya da ihmal şüphesi."
+],
+p:[],
+tuz:[
+"Tetkik: işitme testi herkese. Genetik: kromozomal mikroarray ve Frajil X (FMR1); olanak varsa ekzom dizileme (güncel kılavuzlar birinci basamakta önerir). Kızda Rett şüphesinde MECP2.",
+"EEG rutin değildir; nöbet, gerileme ya da uykuda epileptiform şüphesinde istenir. MR da rutin değildir; fokal bulgu, mikrosefali ya da gerilemede düşünülür.",
+"Metabolik tarama klinik ipucu varsa; pika varsa demir-ferritin ve kurşun düzeyi."
+]
+},
+{
+id:"davranis", t:"Eşlik eden durumlar ve risk", k:["X"], d:[1,2,3,4], dk:"5 dk", noScore:true,
+ne:"OSB'ye sık eşlik eden ve ayırıcı tanıda önemli tablolar. Eşlik eden durumlar ayrıca kodlanır ve tedavi planını belirler.",
+yas:"Tüm yaşlar.",
+malz:"Gerekirse DEHB, kaygı ve depresyon ölçekleri.",
+adim:[
+"DEHB: muayenedeki aktivite, dikkat ve dürtüsellik; öykü ve öğretmen bilgisi.",
+"Kaygı: ayrılık, sosyal ve özgül korkular; seçici konuşmazlık.",
+"OKB ve tikler.",
+"Uyku sorunları; beslenme sorunları (kaçıngan-kısıtlı yeme, pika); kabızlık.",
+"Öfke patlamaları, saldırganlık, kendine zarar verme (kafa vurma, ısırma).",
+"Ergende depresyon ve intihar düşünceleri: doğrudan ve somut sorun. OSB'li ergenlerde bu risk artmıştır.",
+"Zorbalığa uğrama.",
+"Katatoni belirtileri (özellikle ergende yavaşlama, donakalma, olumsuzluk).",
+"Konuşma-dil bozukluğu, özgül öğrenme güçlüğü, gelişimsel koordinasyon bozukluğu."
+],
+bak:[], p:[],
+tuz:[
+"OSB'de kaygı ve depresyon belirtileri atipik görünebilir (artan rutin ısrarı, ilgilerden çekilme, uykusuzluk, saldırganlık). Davranış değişikliğinde tıbbi nedenleri de (ağrı, kabızlık, diş sorunu) düşünün."
+]
+}
+);
+
+// Dil düzeyleri ve muayene akışları
+const LEVELS = [
+{n:1, ad:"Sözel öncesi / tek sözcük", kisa:"Düzey 1",
+tanim:"Konuşma yok ya da tek sözcükler. Çoğunlukla 12–30 ay, ya da sözel olmayan daha büyük çocuk.", sure:"35–45 dk",
+akis:[
+{dk:"0′", t:"Karşılama ve serbest keşif", x:"Kapıda selamlaşma, ebeveynden ayrılma, odayı keşif biçimi. Siz ebeveynle kısa konuşurken çocuk serbest.", c:["yaklasim","goz","duyusal","stereotipi"]},
+{dk:"5′", t:"Serbest oyun", x:"Oyuncakları sunun, karışmadan izleyin; ne seçiyor, nasıl kullanıyor?", c:["oyun","ija"]},
+{dk:"9′", t:"İsme yanıt", x:"Oyun sürerken arkadan ya da yandan; önce siz, sonra ebeveyn.", c:["isim"]},
+{dk:"12′", t:"Ortak dikkate yanıt", x:"Bakış → bakış + söz → işaret → dokunma → hedefi çalıştırma.", c:["rja"]},
+{dk:"15′", t:"Sürpriz ve paylaşma fırsatları", x:"Kurmalı oyuncak, masanın altından çıkan sesli oyuncak; siz sessiz kalın.", c:["ija","isaret"]},
+{dk:"18′", t:"Baloncuk ve balon oyunu, kesinti", x:"3–4 tur oynayıp durun, 5–10 sn bekleyin.", c:["rutin","istek","goz"]},
+{dk:"23′", t:"Gıdıklama ya da ce-ee rutini", x:"Beklenti yaratın, sonra elleriniz havada durun.", c:["rutin","mimik"]},
+{dk:"26′", t:"Taklit", x:"Eş nesnelerle alışılmadık eylemler, jest ve ses taklidi.", c:["taklit"]},
+{dk:"29′", t:"Sembolik oyun", x:"Bebeği besleme, yatırma; bloğu telefon yapma.", c:["oyun"]},
+{dk:"33′", t:"Kapalı kutu ve atıştırmalık ile istek", x:"Açamayacağı kutu; iki seçenek arasında seçim.", c:["istek","isaret","goz"]},
+{dk:"36′", t:"Uyumsuzluk mizahı ve empati fırsatı", x:"Bardağı şapka gibi takın; parmak sıkıştırma sahnesi.", c:["mizah","empati"]},
+{dk:"38′", t:"Toplama, geçiş ve vedalaşma", x:"Sevdiği oyuncağı kaldırma; el sallama.", c:["aynilik","jest"]}
+]},
+{n:2, ad:"Basit ifade", kisa:"Düzey 2",
+tanim:"2–3 sözcüklü esnek birleştirmeler; akıcı değil. Çoğunlukla 2,5–5 yaş.", sure:"40–50 dk",
+akis:[
+{dk:"0′", t:"Karşılama ve keşif", x:"Selamlaşma, ebeveynle ilişki, sosyal referans.", c:["yaklasim","goz"]},
+{dk:"4′", t:"Serbest oyun ve kısa sohbet", x:"Oyun sırasında ne söylediğini harfiyen not edin.", c:["oyun","konusma"]},
+{dk:"9′", t:"İsme yanıt ve ortak dikkat", x:"Gerekli görürseniz uygulayın; ortak dikkat başlatma fırsatlarını kollayın.", c:["isim","rja","ija"]},
+{dk:"13′", t:"Sosyal rutin ve istek", x:"Baloncuk ya da balon, kapalı kutu.", c:["rutin","istek","isaret"]},
+{dk:"17′", t:"Taklit ve sembolik oyun", x:"Bebek, mutfak takımı, figürlerle basit hikâye.", c:["taklit","oyun"]},
+{dk:"24′", t:"Resimli kitap ve anlatı", x:"Metinsiz kitapta ilk sayfaları siz anlatın, sonra çocuğa bırakın.", c:["anlati","jest"]},
+{dk:"29′", t:"Duygu tanıma ve yüz ifadesi", x:"Duygu kartları: adlandırma ve neden sorusu.", c:["mimik"]},
+{dk:"32′", t:"Yanlış inanç (4 yaş ve üzeri, dil yeterliyse)", x:"Beklenmedik içerik ve beklenmedik yer görevleri.", c:["zk"]},
+{dk:"36′", t:"Uyumsuzluk mizahı ve empati", x:"Ayakkabıyla “Alo?”; parmak sıkıştırma sahnesi.", c:["mizah","empati"]},
+{dk:"39′", t:"Geçiş sınaması ve vedalaşma", x:"Oyuncağı kaldırma, kural değiştirme.", c:["aynilik","jest"]}
+]},
+{n:3, ad:"Akıcı konuşan çocuk", kisa:"Düzey 3",
+tanim:"Yan cümleli, geçmiş ve gelecek olayları anlatabilen; oyuncak temelli görevler uygun. Yaklaşık 4–11 yaş.", sure:"45–55 dk",
+akis:[
+{dk:"0′", t:"Karşılama ve tanışma sohbeti", x:"Buraya nasıl geldi, okulu, ailesi.", c:["yaklasim","goz","sohbet"]},
+{dk:"5′", t:"İlgi alanları", x:"Ayrıntı düzeyi ve konu değiştirme sınaması.", c:["ilgi","sohbet"]},
+{dk:"10′", t:"Figürlerle hikâye ya da ortak çizim", x:"Hikâyeyi başlatın, sürdürmesini isteyin; sırayla çizim.", c:["oyun"]},
+{dk:"16′", t:"Metinsiz kitap ya da sosyal sahne resmi", x:"“Burada neler oluyor? Bu çocuk neden ağlıyor?”", c:["anlati","jest"]},
+{dk:"22′", t:"Konu sınaması", x:"Kendinizle ilgili kısa bir bilgi verip susun.", c:["sohbet"]},
+{dk:"26′", t:"Zihin kuramı görevleri", x:"Yaşa göre birinci ya da ikinci derece; 9 yaş üzerinde gaf.", c:["zk"]},
+{dk:"31′", t:"Şaka, ironi, mecaz, deyim", x:"Yaşa uygun maddeler; her birinde “Ne demek istedi, neden?”", c:["mizah"]},
+{dk:"38′", t:"Duygu ve arkadaşlık görüşmesi", x:"Kişisel örnek isteyin; arkadaşlık tanımı.", c:["duygu","iliski"]},
+{dk:"45′", t:"Empati fırsatı ve geçiş sınaması", x:"Parmak sıkıştırma; etkinliği yarıda kesme.", c:["empati","aynilik"]},
+{dk:"48′", t:"Kamuflaj soruları (büyük çocuk, özellikle kızlar)", x:"Okul sonrası yorgunluk, prova, taklit.", c:["kamuflaj"]}
+]},
+{n:4, ad:"Akıcı konuşan ergen", kisa:"Düzey 4",
+tanim:"Akıcı konuşan, oyuncak temelli görevlerin uygun olmadığı ergen. Yaklaşık 12 yaş ve üzeri.", sure:"45–60 dk",
+akis:[
+{dk:"0′", t:"Tanışma, gizlilik ve başvuru nedeni", x:"Neden burada olduğunu nasıl anlıyor? Gizliliğin sınırlarını anlatın.", c:["yaklasim","goz"]},
+{dk:"5′", t:"Okul, günlük yaşam ve ilgiler", x:"Karşılıklılık, konu sınaması, ilgi yoğunluğu.", c:["sohbet","ilgi"]},
+{dk:"12′", t:"Olay anlatımı ya da karikatür", x:"Son yaşadığı önemli bir olay ya da tek kare karikatür.", c:["anlati","jest"]},
+{dk:"17′", t:"Sosyal-duygusal görüşme", x:"Duygular, arkadaşlık, yalnızlık, ilişkiler, gelecek.", c:["duygu","iliski"]},
+{dk:"27′", t:"Mecaz, ironi, deyim, atasözü, fıkra", x:"İğneleme, deyimler, atasözü, fıkra maddeleri.", c:["mizah"]},
+{dk:"33′", t:"Bakış açısı alma: gaf", x:"Gaf hikâyesi; niyet ve duygu soruları.", c:["zk"]},
+{dk:"37′", t:"Kamuflaj ve içgörü", x:"Ebeveynsiz; prova, taklit, tükenme.", c:["kamuflaj"]},
+{dk:"42′", t:"Eşlik eden durumlar ve risk taraması", x:"Depresyon, kaygı, zorbalık, intihar düşüncesi; ebeveynsiz.", c:["davranis"]}
+]}
+];
+const SUREKLI = ["goz","jest","mimik","konusma","stereotipi","duyusal","yaklasim"];
+
+// Algoritma basamakları
+const STEPS = [
+{n:1, t:"Hazırlık", ozet:"Oda, malzeme, ölçekler ve önceki bilgiler muayeneden önce hazır olsun.",
+li:[
+"Oda: az uyaranlı; oyuncaklar kapalı dolapta (siz sunarsınız); masa ve yer minderi; ebeveyn için sandalye. Pencere sizin arkanızda olmasın.",
+"Ölçekler (bekleme sırasında ebeveyne): 16–30 ay M-CHAT-R/F; 4 yaş üstü SİÖ (SCQ) yaşam boyu form; 6 yaş üstü OSTÖ-TR; SRS-2 ebeveyn ve öğretmen formları. Ölçekler tanı koydurmaz, muayenede neye odaklanacağınızı gösterir.",
+"Önceki raporlar, işitme testi, öğretmen bilgisi; ebeveynden ev videoları (oyun, sofra, park).",
+"Süre 40–60 dk. Ebeveyn görüşmesini çocuk oynarken paralel ya da ayrı yapın."],
+kit:true, c:["oyku"]},
+{n:2, t:"İlk gözlem", ozet:"İlk 2–5 dakika en doğal veriyi verir; hüküm vermeden kaydedin.",
+li:[
+"Bekleme salonundan çağırırken: isme yanıt, ebeveynle ilişki, diğer çocuklara ilgi.",
+"Kapıda: selamlaşma, el sallama, yüze bakma, size yöneliş.",
+"Odaya giriş: doğrudan oyuncağa mı gidiyor, ebeveyne bakıp onay mı alıyor (sosyal referans)? Duyusal ilgiler, stereotipiler.",
+"Bu arada ebeveyne açık uçlu soru: “Sizi en çok ne endişelendiriyor?” Çocuk serbest.",
+"İlk izlenimi kaydedin ama karar vermeyin; çocuk ısınınca değişebilir."],
+c:["yaklasim","goz","stereotipi","duyusal"]},
+{n:3, t:"Kırmızı bayrak kontrolü", dec:true, ozet:"Varsa muayeneyi sürdürün, tetkik ve sevki paralel planlayın.",
+evet:"Tetkik ve sevki paralel planla, muayeneyi sürdür", hayir:"Muayeneyi sürdür",
+li:[
+"Dil ya da sosyal beceride gerileme (özellikle motor kayıp, nöbet ya da 3 yaş sonrası gerileme).",
+"Nöbet ya da nöbet şüphesi.",
+"İşitme kaybı şüphesi (her çocukta objektif işitme testi).",
+"Baş büyümesinde duraklama, mikrosefali ya da belirgin makrosefali.",
+"Nörokutanöz bulgular, belirgin dismorfi.",
+"Kızda amaçlı el kullanımında kayıp, el stereotipileri (Rett).",
+"İhmal ya da istismar şüphesi; ergende intihar düşüncesi veya kendine zarar."],
+c:["fizik","davranis"]},
+{n:4, t:"Dil düzeyini belirle", dec:true, ozet:"Görev seti dil düzeyine göre seçilir. Kararsızsanız alttan başlayıp yükseltin.",
+li:["Bekleme ve ilk dakikalardaki konuşmaya ve ebeveyn bilgisine göre seçin."], levels:true},
+{n:5, t:"Yapılandırılmış gözlem", ozet:"Seçilen düzeyin görevlerini basamaklı ipucu ilkesiyle uygulayın.",
+li:[
+"Her beceride en az destekle başlayın; çocuğun yanıt verdiği basamağı kaydedin.",
+"Davranışı yazın, yorumu değil: “Baloncuk kesilince yüzüme bakmadan elimi kutuya götürdü” yazın, “İletişimi zayıf” yazmayın.",
+"Her beceriyi en az iki fırsatta değerlendirin; tek seferlik yokluk bozukluk değildir.",
+"Takvim yaşına değil gelişim düzeyine göre yorumlayın.",
+"Muayene sonunda ebeveyne bugünkü davranışın evdekine benzeyip benzemediğini sorun."],
+ladder:true},
+{n:6, t:"KTD gözlemi ve öykü", ozet:"Kısıtlı-tekrarlayıcı davranışlar muayenede sık kaçar; öyküyle tamamlayın.",
+li:[
+"Tüm süre boyunca stereotipi, duyusal tepki ve geçişlere tepkiyi izleyin; 1–2 dk yapılandırılmamış süre bırakın.",
+"Odaklı öykü: A ve B ölçütleri için “şimdi ya da geçmişte”; özellikle 4–5 yaş dönemi; gerileme; aile öyküsü.",
+"Öğretmen bilgisi: A3 (ilişkiler) için vazgeçilmezdir."],
+c:["oyku","stereotipi","aynilik","ilgi","duyusal","iliski"]},
+{n:7, t:"Fizik ve nörolojik muayene", ozet:"Baş çevresi, deri, dismorfi, nörolojik bulgular; işitme ve görme.",
+li:["Kırmızı bayrakları ve tetkik gereksinimini belirleyin; ayrıntılar karttadır."], c:["fizik"]},
+{n:8, t:"Karar", dec:true, ozet:"A1, A2, A3'ün tümü ve B1–B4'ten en az ikisi; C, D ve E de karşılanmalı.",
+li:[
+"OSB: tüm ölçütler karşılanıyor → belirteçler ve destek düzeyi.",
+"SİB?: A ölçütleri var, B ölçütleri (geçmiş dahil) yok → sosyal (pragmatik) iletişim bozukluğu.",
+"Belirsiz: ölçütler sınırda ya da çelişkili, çok küçük yaş (<24 ay), muayene temsil edici değil → 3–6 ay sonra yeniden değerlendirme, okul gözlemi, standart araç (ADOS-2, ADI-R, CARS-2), çok disiplinli değerlendirme. Müdahaleyi başlatmak için tanıyı beklemeyin.",
+"Diğer tanı: ayırıcı tanı tablosuna bakın."], karar:true},
+{n:9, t:"Belirteçler ve kodlama", ozet:"Destek düzeyi, eşlik eden durumlar; ÇÖZGER için F84.0 / F84.1.",
+li:[
+"Destek düzeyi: sosyal iletişim ve KTD için ayrı ayrı (1–3).",
+"Eşlik eden zihinsel yetersizlik (ayrı değerlendirme), dil bozukluğu (işlevsel dil düzeyiyle), bilinen tıbbi ya da genetik durum, eşlik eden nörogelişimsel veya ruhsal bozukluk, katatoni.",
+"ICD-10: F84.0 Çocukluk otizmi ya da F84.1 Atipik otizm. ICD-11'de (6A02) alt tipler zihinsel yetersizlik ve işlevsel dil düzeyine göre belirlenir."], karar:true},
+{n:10, t:"Geri bildirim ve plan", ozet:"Bugün gördüklerinizi somut örneklerle paylaşın; sonraki adımları yazılı verin.",
+li:[
+"Aileye gözlemleri somut örneklerle ve güçlü yanlarla birlikte anlatın; tanı ya da şüphe düzeyini açıkça söyleyin.",
+"Tetkik: işitme testi; genetik (mikroarray ve Frajil X, olanak varsa ekzom); gerekirse EEG ve çocuk nörolojisi; göz muayenesi.",
+"Eğitim: ÇÖZGER raporu → RAM eğitsel değerlendirme → özel eğitim ve rehabilitasyon; okulda kaynaştırma; dil-konuşma terapisi ve ergoterapi gereksinimi.",
+"Ebeveyn eğitimi ve ebeveyn aracılı müdahaleler; aile destek kaynakları.",
+"İzlem: 3–6 ayda bir; uyku, beslenme, DEHB ve kaygı gibi eşlik eden durumların izlemi."]}
+];
+
+const KIT = ["Baloncuk ve balon","Kurmalı yürüyen oyuncak","Sesli ya da ışıklı sürpriz oyuncak","Açması zor şeffaf kutu","Bebek, tabak, kaşık, bardak, battaniye","Oyuncak telefon","İki eş takım (araba, bardak, kutu)","Bloklar, tahta çubuk, küp","Figürler (aile, hayvan)","Metinsiz resimli kitap","Sosyal sahne resmi","Duygu yüz kartları","Kalem kutusu + düğmeler","Farklı dokulu toplar, oyun hamuru","Kâğıt ve boya kalemleri","Atıştırmalık (ailenin onayıyla)"];
+
+const LADDER = [
+{t:"Doğal fırsat", x:"Hiçbir şey yapmadan bekleyin, izleyin."},
+{t:"Yapılandırılmış fırsat", x:"Ortamı düzenleyin: nesneyi uzağa koyun, oyunu kesin."},
+{t:"Sözel davet", x:"“Ne istiyorsun?” “Bak!”"},
+{t:"Model", x:"Siz yapın ya da söyleyin, bekleyin."},
+{t:"Fiziksel ipucu", x:"Dokunma, yönlendirme, elle yardım."}
+];
+
+// DSM-5-TR ölçütleri (özetlenmiş)
+const CRIT = [
+{id:"A1", g:"A", t:"Sosyal-duygusal karşılıklılıkta yetersizlik", x:"Olağandışı sosyal yaklaşım, karşılıklı konuşmanın kurulamaması, ilgi ve duygu paylaşımının azlığı, etkileşimi başlatma ya da yanıtlamada güçlük."},
+{id:"A2", g:"A", t:"Sözel olmayan iletişimde yetersizlik", x:"Sözel ve sözel olmayan iletişimin bütünleşmesinde zayıflık; göz teması ve beden dilinde farklılık; jest anlama ve kullanmada güçlük; yüz ifadesinin azlığı."},
+{id:"A3", g:"A", t:"İlişkileri geliştirme, sürdürme ve anlamada yetersizlik", x:"Davranışı bağlama göre ayarlamada güçlük, hayali oyunu paylaşamama, arkadaş edinememe, akranlara ilgisizlik."},
+{id:"B1", g:"B", t:"Stereotipik ya da tekrarlayıcı hareket, nesne kullanımı veya konuşma", x:"Basit motor stereotipiler, nesneleri dizme ya da döndürme, ekolali, kişiye özgü ifadeler."},
+{id:"B2", g:"B", t:"Aynılıkta ısrar, rutinlere katı bağlılık", x:"Küçük değişikliklere aşırı sıkıntı, geçişlerde güçlük, katı düşünce, selamlaşma ritüelleri, aynı yol ya da yemek ısrarı."},
+{id:"B3", g:"B", t:"Yoğunluk ya da odak bakımından olağandışı, sınırlı ilgiler", x:"Olağandışı nesnelere güçlü bağlanma, aşırı dar ya da saplantılı ilgiler."},
+{id:"B4", g:"B", t:"Duyusal girdiye aşırı ya da az tepki", x:"Ağrıya kayıtsızlık, belirli seslere ya da dokulara olumsuz tepki, aşırı koklama-dokunma, ışık ya da harekete görsel hayranlık."},
+{id:"C", g:"C", t:"Erken gelişim döneminde başlangıç", x:"Sosyal talepler kapasiteyi aşana dek tam ortaya çıkmayabilir ya da sonradan öğrenilmiş stratejilerle örtülebilir."},
+{id:"D", g:"C", t:"Klinik olarak anlamlı işlev bozulması", x:"Sosyal, eğitsel ya da diğer önemli işlev alanlarında."},
+{id:"E", g:"C", t:"Zihinsel yetersizlik ya da GGG ile daha iyi açıklanamaz", x:"Sosyal iletişim genel gelişim düzeyinden beklenenin altındadır."}
+];
+
+// Ayırıcı tanı
+const DIFF = [
+["Zihinsel yetersizlik / GGG","Sosyal ve oyun becerilerinde gecikme","Sosyal iletişim genel gelişim düzeyiyle uyumlu; zihinsel yaşına uygun ortak dikkat, paylaşılan keyif ve jest var","Becerileri gelişim yaşına göre yorumlayın; gelişimsel ya da zekâ değerlendirmesi isteyin. İkisi birlikte olabilir."],
+["Dil bozukluğu / dil gecikmesi","Az konuşma, sınırlı sohbet","Jest, bakış ve yüz ifadesiyle telafi eder; iletişim niyeti güçlü; ortak dikkat ve sembolik oyun korunur; KTD yok","Jest kartı ve ortak dikkat kartları belirleyicidir."],
+["Sosyal (pragmatik) iletişim bozukluğu","Pragmatik güçlük, A ölçütlerine benzer tablo","Şimdi ya da geçmişte KTD (B) yok","B öyküsünü özellikle erken çocukluk için titizlikle sorgulayın."],
+["İşitme kaybı","İsme yanıtsızlık, konuşma gecikmesi","Görsel ortak dikkat, jest ve yüz ifadesi güçlü; çevresel seslere tepki farkı","Her çocukta objektif işitme testi."],
+["Seçici konuşmazlık / sosyal kaygı","Klinikte konuşmama, göz temasından kaçınma","Evde ve rahat ortamda konuşma ve sosyal beceri olağan; kaygı ön planda","Ev videosu, ebeveyn öyküsü; muayene sonunda yeniden gözlem."],
+["DEHB","Dikkat, isme yanıt, akran sorunları, söz kesme","Sosyal anlayış ve karşılıklılık korunur; KTD yok","Sık birlikte görülür; iki tanı birlikte konabilir."],
+["Reaktif bağlanma bozukluğu / ağır ihmal","Sosyal yanıt azlığı, stereotipiler","Ağır ihmal öyküsü; uygun bakım ortamında hızlı düzelme; ortak dikkat ve sembolik oyun kapasitesi korunur","Bakım öyküsü ve sosyal hizmet bilgisi."],
+["Rett sendromu ve genetik sendromlar","Gerileme, el stereotipileri (kızlarda)","6–18 ay arası gerileme, amaçlı el kullanımının kaybı, baş büyümesinde yavaşlama","Genetik test (MECP2), çocuk nörolojisi."],
+["Landau-Kleffner sendromu","Dil gerilemesi (3–7 yaş)","Sözel işitsel agnozi; nöbetler olabilir","Uyku EEG'si."],
+["OKB","Tekrarlayıcı davranışlar","Obsesyonlara bağlı, kaygı giderici, çoğunlukla istenmeyen; sosyal iletişim olağan","Obsesyonları doğrudan sorun."],
+["Çocukluk başlangıçlı psikoz (nadir)","Garip konuşma, sosyal çekilme","Önceden olağan dönem; varsanı ve sanrılar","Gelişim öyküsünde erken dönem sosyal iletişim."],
+["Görme kaybı","Atipik bakış, stereotipiler (gözü bastırma)","Görme sorunu; sosyal ilgi sesle ve dokunmayla korunur","Göz muayenesi."],
+["Yoğun ekran maruziyeti, yetersiz uyaran","Dil ve sosyal gecikme","Uyaran artınca hızlı ve belirgin ilerleme; bir tanı değil, bağlam bilgisidir","Ortamı düzenleyip 2–3 ay sonra yeniden değerlendirin; kanıtlar sınırlıdır."]
+];
+
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const LBL = {0:"Tipik", 1:"Kısmi", 2:"Belirgin atipik", na:"Uygulanmadı"};
+const NOTE_LBL = {0:"tipik", 1:"kısmi / şüpheli", 2:"belirgin atipik", na:"uygulanmadı"};
+const IL = {mizah:{0:"Anladı",1:"Kısmi",2:"Harfiyen",na:"—"}, zk:{0:"Geçti",1:"Kısmi",2:"Geçemedi",na:"—"}};
+const CRL = {var:"Karşılanıyor", yok:"Karşılanmıyor", bel:"Belirsiz"};
+const S = {level:1, sc:{}, nt:{}, it:{}, cr:{}, f:{q:"", tag:"all", only:false}, active:1};
+const scorable = CARDS.filter(c => !c.noScore);
+
+const chip = id => byId[id] ? `<button type="button" class="cchip" data-go="${id}"><span class="st" data-st="${id}"></span>${esc(byId[id].t)}</button>` : "";
+
+/* ---------- Algoritma basamakları ---------- */
+const kitHTML = `<div class="kit"><h4>Malzeme seti</h4><ul class="kitl">${KIT.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>`;
+const ladderHTML = `<h4>Basamaklı ipucu: en az destekle başlayın</h4><ol class="ladder">${LADDER.map((l, i) => `<li><div><div class="bar" style="width:${(i + 1) * 20}%">${i + 1}</div></div><div><b>${esc(l.t)}</b><small>${esc(l.x)}</small></div></li>`).join("")}</ol><p>Çocuğun yanıt verdiği basamak, kart notuna yazılacak en değerli bilgidir.</p>`;
+const lvBtns = `<div class="lvbtns">${LEVELS.map(l => `<button type="button" class="lvbtn" data-lvl="${l.n}" aria-pressed="false"><b>${esc(l.kisa)} · ${esc(l.ad)}</b><small>${esc(l.tanim)}</small></button>`).join("")}</div>`;
+
+$("#steps").innerHTML = STEPS.map(s => `
+<article class="step${s.dec ? " dec" : ""}" id="s${s.n}" data-step="${s.n}">
+<div class="sn"><span>${s.n}</span></div>
+<div>
+<h3>${esc(s.t)}</h3>
+<p class="oz">${esc(s.ozet)}</p>
+${s.evet ? `<p class="branch"><span class="yes">Evet</span>${esc(s.evet)}<span class="no">Hayır</span>${esc(s.hayir)}</p>` : ""}
+<ul>${s.li.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+${s.kit ? kitHTML : ""}${s.levels ? lvBtns : ""}${s.ladder ? ladderHTML : ""}
+${s.karar ? `<p><a class="btn ghost" href="#karar">Karar paneline git</a></p>` : ""}
+${s.c ? `<div class="chips">${s.c.map(chip).join("")}</div>` : ""}
+</div></article>`).join("");
+
+/* ---------- Akış şeması ---------- */
+const NODES = [
+  {k:"box", l:"Hazırlık", st:1},
+  {k:"box", l:"İlk gözlem", st:2},
+  {k:"dec", l:"Kırmızı bayrak?", st:3, side:true},
+  {k:"dec", l:"Dil düzeyi?", st:4},
+  {k:"row", items:["Düzey 1","Düzey 2","Düzey 3","Düzey 4"], st:4, act:"lvl"},
+  {k:"box", l:"Yapılandırılmış gözlem", s:"Gözlem", st:5},
+  {k:"box", l:"KTD gözlemi ve öykü", s:"KTD + öykü", st:6},
+  {k:"box", l:"Fizik muayene", st:7},
+  {k:"dec", l:"A1–A3 ve ≥2 B?", s:"Ölçütler?", st:8},
+  {k:"row", items:["OSB","SİB?","Belirsiz","Diğer"], st:8, act:"karar"},
+  {k:"b9", l:"Belirteçler", s:"Belirteç", st:9},
+  {k:"box", l:"Geri bildirim ve plan", s:"Geri bildirim", st:10}
+];
+const fig = $("#flowfig"), svg = $("#flowsvg");
+const mctx = document.createElement("canvas").getContext("2d");
+const tw = t => { mctx.font = "600 13px Inter, system-ui, sans-serif"; return mctx.measureText(t).width; };
+const fit = (l, s, max) => tw(l) <= max ? l : (s || l);
+
+function drawFlow() {
+  const W = fig.clientWidth, H = fig.clientHeight;
+  if (!W || !H) return;
+  const n = NODES.length, pad = 12, pitch = (H - 2 * pad) / n;
+  const yc = i => pad + pitch * (i + .5);
+  const cx = W / 2, m = 10, gap = 8;
+  const bw = Math.min(300, Math.max(170, W * .62));
+  const bh = Math.min(38, pitch * .62);
+  const colW = (W - 2 * m - 3 * gap) / 4;
+  const cX = j => m + colW / 2 + j * (colW + gap);
+  const dw = Math.min(bw, Math.max(150, W * .46));
+  const hh = (bh + 6) / 2;
+  const P = [], E = [];
+  const ar = 'marker-end="url(#ah)"';
+  const line = (x1, y1, x2, y2, a) => E.push(`<line class="ed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${a ? ar : ""}/>`);
+  const badge = (x, y, num) => `<g class="nb"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${num}</text></g>`;
+  const rectNode = (x, y, w, h, label, cls, attrs, num) =>
+    `<g class="nd ${cls}" ${attrs} tabindex="0" role="button" aria-label="${esc(label)}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>${num ? badge(x - w / 2, y, num) : ""}</g>`;
+  const hexNode = (x, y, w, h, label, attrs, num) => {
+    const p = 14, l = x - w / 2, r = x + w / 2, t = y - h / 2, b = y + h / 2;
+    return `<g class="nd dec" ${attrs} tabindex="0" role="button" aria-label="${esc(label)}"><path d="M${l},${y} L${l + p},${t} L${r - p},${t} L${r},${y} L${r - p},${b} L${l + p},${b} Z"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>${num ? badge(l + 2, y, num) : ""}</g>`;
+  };
+  const top = i => NODES[i].k === "dec" ? yc(i) - hh : yc(i) - bh / 2;
+  const bot = i => NODES[i].k === "dec" ? yc(i) + hh : yc(i) + bh / 2;
+
+  NODES.forEach((nd, i) => {
+    const y = yc(i), at = `data-fs="${nd.st}"`;
+    if (nd.k === "box") P.push(rectNode(cx, y, bw, bh, fit(nd.l, nd.s, bw - 40), "", at, nd.st));
+    if (nd.k === "dec") P.push(hexNode(cx, y, dw, bh + 6, fit(nd.l, nd.s, dw - 44), at, nd.st));
+    if (nd.k === "row") nd.items.forEach((t, j) => {
+      const cls = nd.act === "lvl" ? "lvl" + (S.level === j + 1 ? " sel" : "") : (j === 0 ? "osb" : "");
+      P.push(rectNode(cX(j), y, colW, bh - 4, t, cls, `data-act="${nd.act}" data-i="${j}"`, 0));
+    });
+    if (nd.k === "b9") P.push(rectNode(cX(0), y, colW, bh, fit(nd.l, nd.s, colW - 12), "", at, 0));
+    if (nd.side) {
+      const g = W >= 420 ? 44 : 22, sx = cx + dw / 2 + g, sw = W - m - sx;
+      const lab = fit("Varsa: tetkik", "Tetkik", sw - 12);
+      P.push(rectNode(sx + sw / 2, y, sw, bh, lab, "side", at, 0));
+      line(cx + dw / 2, y, sx - 1, y, true);
+      if (g >= 44) E.push(`<text class="el" x="${cx + dw / 2 + g / 2}" y="${y - 9}" text-anchor="middle">evet</text>`);
+    }
+  });
+  // dikey bağlantılar
+  [[0,1],[1,2],[2,3],[5,6],[6,7],[7,8]].forEach(([a, b]) => line(cx, bot(a), cx, top(b) - 1, true));
+  // ayrılma ve birleşme
+  const split = (d, r) => {
+    const ys = (bot(d) + yc(r) - (bh - 4) / 2) / 2;
+    line(cx, bot(d), cx, ys); line(cX(0), ys, cX(3), ys);
+    for (let j = 0; j < 4; j++) line(cX(j), ys, cX(j), yc(r) - (bh - 4) / 2 - 1, true);
+  };
+  split(3, 4); split(8, 9);
+  const yb4 = yc(4) + (bh - 4) / 2, ym = (yb4 + top(5)) / 2;
+  for (let j = 0; j < 4; j++) line(cX(j), yb4, cX(j), ym);
+  line(cX(0), ym, cX(3), ym); line(cx, ym, cx, top(5) - 1, true);
+  const yb9 = yc(9) + (bh - 4) / 2, ymm = (bot(10) + top(11)) / 2;
+  line(cX(0), yb9, cX(0), top(10) - 1, true);
+  line(cX(0), bot(10), cX(0), ymm);
+  for (let j = 1; j < 4; j++) line(cX(j), yb9, cX(j), ymm);
+  line(cX(0), ymm, cX(3), ymm); line(cx, ymm, cx, top(11) - 1, true);
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>${E.join("")}${P.join("")}`;
+  setActive(S.active);
+}
+function setActive(n) {
+  S.active = n;
+  $$("#flowsvg .nd[data-fs]").forEach(g => g.classList.toggle("act", +g.dataset.fs === n));
+}
+const roFlow = new ResizeObserver(drawFlow);
+roFlow.observe(fig);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawFlow);
+
+const stepObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) setActive(+e.target.dataset.step); });
+}, {rootMargin: "-35% 0px -55% 0px"});
+$$(".step").forEach(s => stepObs.observe(s));
+
+function flowAct(g) {
+  if (g.dataset.act === "lvl") { setLevel(+g.dataset.i + 1); go("#akis"); }
+  else if (g.dataset.act === "karar") go("#karar");
+  else if (g.dataset.fs) go("#s" + g.dataset.fs);
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".nd"); if (g) flowAct(g); });
+svg.addEventListener("keydown", e => {
+  const g = e.target.closest(".nd");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flowAct(g); }
+});
+function go(sel) { const el = $(sel); if (el) el.scrollIntoView({block: "start"}); }
+
+/* ---------- Muayene akışı ---------- */
+$("#lvls").innerHTML = LEVELS.map(l => `<button type="button" class="lvbtn" data-lvl="${l.n}" aria-pressed="false"><b>${esc(l.kisa)}</b>${esc(l.ad)}<small>${esc(l.sure)}</small></button>`).join("");
+function levelCards(L) {
+  const ids = [];
+  L.akis.forEach(a => a.c.forEach(id => { if (!ids.includes(id)) ids.push(id); }));
+  SUREKLI.forEach(id => { if (byId[id].d.includes(L.n) && !ids.includes(id)) ids.push(id); });
+  return ids;
+}
+function renderFlow() {
+  const L = LEVELS[S.level - 1];
+  $("#lvdesc").innerHTML = `<b>${esc(L.kisa)} · ${esc(L.ad)}.</b> ${esc(L.tanim)} Tahmini süre <span class="nw">${esc(L.sure)}</span>.`;
+  $("#tl").innerHTML = L.akis.map(a => `<li><span class="tm">${esc(a.dk)}</span><div><b>${esc(a.t)}</b><p>${esc(a.x)}</p><div class="chips">${a.c.map(chip).join("")}</div></div></li>`).join("");
+  $("#cont").innerHTML = `<p><b>Tüm muayene boyunca izleyin</b></p><div class="chips">${SUREKLI.filter(id => byId[id].d.includes(S.level)).map(chip).join("")}</div><p style="margin-top:12px"><b>Paralel ya da ayrı yapın</b></p><div class="chips">${["oyku","fizik","davranis"].map(chip).join("")}</div>`;
+  const ids = levelCards(L).filter(id => !byId[id].noScore);
+  $("#lvside").innerHTML = `<h3>${esc(L.kisa)} kart durumu</h3><p class="cnt" id="lvcnt"></p><ul>${ids.map(id => `<li><span class="st" data-st="${id}"></span><button type="button" data-go="${id}">${esc(byId[id].t)}</button></li>`).join("")}</ul>`;
+  $$("[data-lvl]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lvl === S.level)));
+  update();
+}
+function setLevel(n) {
+  S.level = n;
+  renderFlow();
+  drawFlow();
+  if (S.f.only) applyFilter();
+}
+
+/* ---------- Kartlar ---------- */
+function itemsHTML(c) {
+  if (!c.it) return "";
+  return `<h4>Madde bankası</h4><div class="items">${c.it.map((m, i) => `
+<div class="item"><div><span class="ya">${esc(m.y)}</span><b>${esc(m.tur)}</b></div>
+<p>${esc(m.m)}</p><ul>${m.s.map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+<p class="be"><span>Beklenen:</span> ${esc(m.b)}</p><p class="ha"><span>${c.id === "zk" ? "Atipik:" : "Harfiyen / atipik:"}</span> ${esc(m.h)}</p>
+<div class="iscore" role="group" aria-label="${esc(m.tur)} sonucu">${[0,1,2,"na"].map(v => `<button type="button" data-it="${c.id}:${i}" data-v="${v}" aria-pressed="false">${IL[c.id][v]}</button>`).join("")}</div></div>`).join("")}</div><p class="isum" id="isum-${c.id}"></p>`;
+}
+function cardHTML(c) {
+  const tags = c.k.map(k => `<span class="tag t${k[0]}">${k === "X" ? "Öykü ve muayene" : k}</span>`).join("");
+  const lv = `<span class="lvi" title="Uygun dil düzeyleri">Düzey ${[1,2,3,4].map(n => `<span class="${c.d.includes(n) ? "on" : ""}">${n}</span>`).join("")}</span>`;
+  const score = c.noScore ? "" : `<div class="score" role="group" aria-label="${esc(c.t)} puanı">${[0,1,2,"na"].map(v => `<button type="button" data-sc="${c.id}" data-v="${v}" aria-pressed="false">${v === "na" ? "" : `<b>${v}</b>`}${LBL[v]}</button>`).join("")}</div>`;
+  const note = c.noScore
+    ? `<textarea class="note" id="nt-${c.id}" data-nt="${c.id}" rows="3" placeholder="Bulgular ve notlar"></textarea>`
+    : `<input class="note" type="text" id="nt-${c.id}" data-nt="${c.id}" placeholder="Kısa not: ipucu basamağı, bağlam, örnek">`;
+  const ul = (h, arr, cls) => arr && arr.length ? `<h4>${h}</h4><ul${cls ? ` class="${cls}"` : ""}>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const pt = c.p && c.p.length ? `<h4>Puanlama</h4><table class="pt"><tbody>${c.p.map((x, i) => `<tr><td>${i}</td><td>${esc(x)}</td></tr>`).join("")}</tbody></table>` : "";
+  return `<article class="card" id="k-${c.id}" data-id="${c.id}">
+<div class="ch"><h3>${esc(c.t)}</h3>${tags}${lv}<span class="dk">${esc(c.dk)}</span></div>
+<p class="ne">${esc(c.ne)}</p>${score}${note}
+<details${c.id === "goz" || c.id === "mizah" ? " open" : ""}><summary>Uygulama, puanlama ve tuzaklar</summary>
+<div class="dg"><div><h4>Yaş beklentisi</h4><p>${esc(c.yas)}</p></div><div><h4>Malzeme</h4><p>${esc(c.malz)}</p></div></div>
+<h4>Uygulama</h4><ol>${c.adim.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+${itemsHTML(c)}${ul(c.id === "fizik" ? "Kırmızı bayraklar" : "Neye bakılır", c.bak)}${pt}${ul("Söylenecekler", c.soz, "soz")}${ul(c.id === "fizik" ? "Tetkik" : "Tuzaklar ve ayırıcı ipuçları", c.tuz, "tuz")}
+</details></article>`;
+}
+$("#cards").innerHTML = CARDS.map(cardHTML).join("");
+const SEARCH = Object.fromEntries(CARDS.map(c => [c.id, [c.t, c.ne, c.yas, ...(c.adim || []), ...(c.bak || []), ...(c.tuz || []), ...((c.it || []).map(m => m.tur + " " + m.m))].join(" ").toLocaleLowerCase("tr")]));
+const FTAGS = [["all","Tümü"],["A1","A1"],["A2","A2"],["A3","A3"],["B1","B1"],["B2","B2"],["B3","B3"],["B4","B4"],["X","Öykü ve muayene"]];
+$("#fchips").innerHTML = FTAGS.map(([v, l]) => `<button type="button" data-fil="${v}" aria-pressed="${v === "all"}">${l}</button>`).join("");
+function applyFilter() {
+  const q = S.f.q.trim().toLocaleLowerCase("tr");
+  let n = 0;
+  CARDS.forEach(c => {
+    const ok = (S.f.tag === "all" || c.k.includes(S.f.tag)) && (!S.f.only || c.d.includes(S.level)) && (!q || SEARCH[c.id].includes(q));
+    $("#k-" + c.id).hidden = !ok;
+    if (ok) n++;
+  });
+  $("#kcount").textContent = n === CARDS.length ? `${n} kart` : `${n} / ${CARDS.length} kart gösteriliyor`;
+}
+$("#q").addEventListener("input", e => { S.f.q = e.target.value; applyFilter(); });
+$("#onlylv").addEventListener("change", e => { S.f.only = e.target.checked; applyFilter(); });
+$("#openall").addEventListener("click", () => $$("#cards details").forEach(d => d.open = true));
+$("#closeall").addEventListener("click", () => $$("#cards details").forEach(d => d.open = false));
+
+function openCard(id) {
+  const el = $("#k-" + id);
+  if (!el) return;
+  if (el.hidden) { S.f.tag = "all"; S.f.q = ""; S.f.only = false; $("#q").value = ""; $("#onlylv").checked = false; $$("[data-fil]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fil === "all"))); applyFilter(); }
+  $("details", el).open = true;
+  el.scrollIntoView({block: "start"});
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+/* ---------- Karar ---------- */
+const GH = {A:"Sosyal iletişim ve etkileşim (üçü de gerekli)", B:"Kısıtlı, tekrarlayıcı davranışlar (en az ikisi)", C:"Diğer ölçütler"};
+let lastG = "";
+$("#crit").innerHTML = CRIT.map(c => {
+  const h = c.g !== lastG ? `<h3 class="gh">${GH[c.g]}</h3>` : "";
+  lastG = c.g;
+  return `${h}<div class="cr g${c.g}"><div class="crh"><span class="code">${c.id}</span><div><b>${esc(c.t)}</b><p>${esc(c.x)}</p><div class="ev" id="ev-${c.id}"></div></div></div><div class="seg" role="group" aria-label="${c.id} ölçütü">${["var","yok","bel"].map(v => `<button type="button" data-cr="${c.id}" data-v="${v}" aria-pressed="false">${CRL[v]}</button>`).join("")}</div></div>`;
+}).join("");
+const DH = ["Durum","Benzerlik","Ayırt ettiren","Muayenede"];
+$("#diff tbody").innerHTML = DIFF.map(r => `<tr>${r.map((x, i) => `<td data-l="${DH[i]}">${esc(x)}</td>`).join("")}</tr>`).join("");
+
+function evidence(cid) {
+  const g = cid[0];
+  if (g !== "A" && g !== "B") return `<p style="margin:6px 0 0">Öykü, okul bilgisi ve işlevsellik değerlendirmesine dayanır.</p>`;
+  const cs = scorable.filter(c => c.k.includes(cid));
+  const vals = cs.map(c => S.sc[c.id]).filter(v => v !== undefined && v !== "na");
+  const n2 = vals.filter(v => v === 2).length, n1 = vals.filter(v => v === 1).length;
+  let sum;
+  if (!vals.length) sum = "Muayene kanıtı: henüz kart kaydı yok.";
+  else if (n2 || n1) sum = `Muayene kanıtı: ${[n2 ? `${n2} kartta belirgin` : "", n1 ? `${n1} kartta kısmi` : ""].filter(Boolean).join(", ")} bulgu (${vals.length} kayıtlı kart).`;
+  else sum = `Muayene kanıtı: kayıtlı ${vals.length} kartta bulgu yok. Öyküyü de gözden geçirin.`;
+  const rec = cs.filter(c => S.sc[c.id] !== undefined), rest = cs.length - rec.length;
+  return `<p style="margin:6px 0 0;color:var(--ink)">${sum}</p><div class="chips">${rec.map(c => chip(c.id)).join("")}</div>${rest ? `<details class="evd"><summary>Kaydedilmemiş ilgili kartlar (${rest})</summary><div class="chips">${cs.filter(c => S.sc[c.id] === undefined).map(c => chip(c.id)).join("")}</div></details>` : ""}`;
+}
+function result() {
+  const st = id => S.cr[id];
+  const cnt = (ids, v) => ids.filter(i => st(i) === v).length;
+  const A = ["A1","A2","A3"], B = ["B1","B2","B3","B4"], C = ["C","D","E"];
+  const aV = cnt(A, "var"), aY = cnt(A, "yok"), bV = cnt(B, "var"), bY = cnt(B, "yok"), cV = cnt(C, "var"), cY = cnt(C, "yok");
+  const any = CRIT.some(c => st(c.id));
+  const tally = `A ${aV}/3 · B ${bV}/4 · C–E ${cV}/3`;
+  let cls = "", t, s;
+  if (!any) { t = "Ölçütleri işaretleyin"; s = "Muayene ve öyküyü birlikte değerlendirerek her ölçüt için seçim yapın; sonuç burada oluşur."; }
+  else if (aV === 3 && bV >= 2) {
+    if (cV === 3) { cls = "osb"; t = "Ölçütler OSB ile uyumlu"; s = `A1–A3 ve ${bV} B ölçütü karşılanıyor; C, D ve E karşılanıyor. Destek düzeyini ve belirteçleri belirleyin.`; }
+    else if (st("E") === "yok") { cls = "bel"; t = "Zihinsel yetersizlik ya da GGG ile ayrımı yapın"; s = "Sosyal iletişim güçlüğü genel gelişim düzeyiyle orantılı görünüyorsa OSB tanısı konmaz; gelişimsel ya da zekâ değerlendirmesiyle karşılaştırın."; }
+    else if (st("D") === "yok") { cls = "bel"; t = "İşlev bozulması yok"; s = "Belirtiler var ama klinik olarak anlamlı bozulma yoksa tanı konmaz; izlem ve gerekirse yeniden değerlendirme."; }
+    else if (st("C") === "yok") { cls = "bel"; t = "Erken başlangıç doğrulanmadı"; s = "Erken gelişim öyküsünü yeniden sorgulayın; geç dönemde ortaya çıkan tablolarda başka nedenleri düşünün."; }
+    else { cls = "bel"; t = "A ve B karşılanıyor, C–E eksik"; s = "Erken başlangıç, işlev bozulması ve ZY/GGG ayrımı ölçütlerini tamamlayın."; }
+  }
+  else if (aV === 3) {
+    if (bY === 4) { cls = "sib"; t = "Sosyal (pragmatik) iletişim bozukluğunu düşünün"; s = "A ölçütleri karşılanıyor ama şimdi ya da geçmişte KTD yok. B öyküsünü özellikle 2–5 yaş dönemi için yeniden sorgulayın."; }
+    else { cls = "bel"; t = "B ölçütleri yetersiz ya da eksik"; s = `En az iki B ölçütü gerekir (şu an ${bV}). Öyküyü derinleştirin; ev videosu ve öğretmen bilgisi isteyin.`; }
+  }
+  else if (aY > 0) { cls = "yok"; t = "OSB ölçütleri karşılanmıyor"; s = "A ölçütlerinin tümü gereklidir. Ayırıcı tanı tablosuna bakın; bulguları açıklayan başka bir tablo ya da eşlik eden durum arayın."; }
+  else { cls = "bel"; t = "Belirsiz"; s = "A ölçütleri tamamlanmadı. Ek bilgi (okul, video), standart araç (ADOS-2, ADI-R, CARS-2) ve 3–6 ay sonra yeniden değerlendirme düşünün; müdahaleyi bekletmeyin."; }
+  return {cls, t, s, tally, any};
+}
+
+/* ---------- Muayene notu ---------- */
+function fmtDate(v) { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}.${m}.${y}`; }
+function itemSummary(c) {
+  if (!c.it) return "";
+  const parts = c.it.map((m, i) => {
+    const v = S.it[c.id + ":" + i];
+    return v === undefined || v === "na" ? "" : `${m.tur} (${m.y}): ${IL[c.id][v].toLocaleLowerCase("tr")}`;
+  }).filter(Boolean);
+  return parts.join("; ");
+}
+function buildNote() {
+  const L = LEVELS[S.level - 1];
+  const yil = $("#m-yil").value, ay = $("#m-ay").value;
+  const yas = yil || ay ? `${yil ? yil + " yaş" : ""}${yil && ay ? " " : ""}${ay ? ay + " ay" : ""}` : "belirtilmedi";
+  const out = [];
+  out.push("OTİZM ODAKLI YAPILANDIRILMIŞ KLİNİK GÖZLEM");
+  out.push(`Tarih: ${fmtDate($("#m-tar").value) || "—"} | Yaş: ${yas} | Dil düzeyi: ${L.kisa} (${L.ad})${$("#m-esl").value.trim() ? " | Muayenede bulunan: " + $("#m-esl").value.trim() : ""}`);
+  const groups = [["Sosyal iletişim ve etkileşim", c => c.k[0][0] === "A"], ["Kısıtlı, tekrarlayıcı davranışlar ve ilgiler", c => c.k[0][0] === "B"]];
+  groups.forEach(([h, f]) => {
+    const rows = scorable.filter(f).filter(c => S.sc[c.id] !== undefined || (S.nt[c.id] || "").trim() || itemSummary(c));
+    if (!rows.length) return;
+    out.push("", h);
+    rows.forEach(c => {
+      const v = S.sc[c.id];
+      let line = `- ${c.t}: ${v === undefined ? "puanlanmadı" : NOTE_LBL[v]}`;
+      const it = itemSummary(c);
+      if (it) line += `. Maddeler: ${it}`;
+      if ((S.nt[c.id] || "").trim()) line += `. Not: ${S.nt[c.id].trim()}`;
+      out.push(line);
+    });
+  });
+  const other = CARDS.filter(c => c.noScore && (S.nt[c.id] || "").trim());
+  if (other.length) { out.push("", "Öykü, fizik muayene ve eşlik eden durumlar"); other.forEach(c => out.push(`- ${c.t}: ${S.nt[c.id].trim()}`)); }
+  const r = result();
+  if (r.any) {
+    out.push("", "DSM-5-TR değerlendirmesi");
+    const g = ids => ids.filter(id => S.cr[id]).map(id => `${id} ${CRL[S.cr[id]].toLocaleLowerCase("tr")}`).join(", ");
+    [["A1","A2","A3"],["B1","B2","B3","B4"],["C","D","E"]].forEach(ids => { const x = g(ids); if (x) out.push("- " + x); });
+    out.push(`Sonuç: ${r.t}. ${r.s}`);
+  }
+  const sp = [];
+  if ($("#sp-sil").value) sp.push(`Sosyal iletişim destek düzeyi: ${$("#sp-sil").value}`);
+  if ($("#sp-ktd").value) sp.push(`KTD destek düzeyi: ${$("#sp-ktd").value}`);
+  if ($("#sp-zy").value) sp.push(`Zihinsel yetersizlik: ${$("#sp-zy").value.toLocaleLowerCase("tr")}`);
+  if ($("#sp-dil").value) sp.push(`Dil: ${$("#sp-dil").value.toLocaleLowerCase("tr")}`);
+  if ($("#sp-tib").value.trim()) sp.push(`Tıbbi/genetik durum: ${$("#sp-tib").value.trim()}`);
+  if ($("#sp-esl").value.trim()) sp.push(`Eşlik eden: ${$("#sp-esl").value.trim()}`);
+  if ($("#sp-kat").checked) sp.push("Katatoni eşlik ediyor");
+  if ($("#sp-icd").value) sp.push(`ICD-10: ${$("#sp-icd").value}`);
+  if (sp.length) { out.push("", "Belirteçler ve kodlama"); sp.forEach(x => out.push("- " + x)); }
+  if ($("#m-ek").value.trim()) out.push("", "Ek not ve plan", $("#m-ek").value.trim());
+  out.push("", "Bu kayıt yapılandırılmış klinik gözlem özetidir; standart bir ölçek puanı değildir.");
+  $("#out").value = out.join("\n");
+}
+
+/* ---------- Ortak güncelleme ---------- */
+function update() {
+  CRIT.forEach(c => { $("#ev-" + c.id).innerHTML = evidence(c.id); });
+  $$("span[data-st]").forEach(el => {
+    const v = S.sc[el.dataset.st];
+    el.className = "st" + (v === undefined ? "" : " s" + v);
+  });
+  const done = scorable.filter(c => S.sc[c.id] !== undefined).length;
+  $("#prog").textContent = `${done} / ${scorable.length} kart kaydedildi`;
+  const lc = $("#lvcnt");
+  if (lc) {
+    const ids = levelCards(LEVELS[S.level - 1]).filter(id => !byId[id].noScore);
+    lc.textContent = `${ids.filter(id => S.sc[id] !== undefined).length} / ${ids.length} kart kaydedildi`;
+  }
+  ["mizah","zk"].forEach(id => {
+    const c = byId[id], el = $("#isum-" + id);
+    const vals = c.it.map((m, i) => S.it[id + ":" + i]).filter(v => v !== undefined && v !== "na");
+    el.textContent = vals.length ? `Kayıtlı ${vals.length} madde: ${IL[id][0]} ${vals.filter(v => v === 0).length} · ${IL[id][1]} ${vals.filter(v => v === 1).length} · ${IL[id][2]} ${vals.filter(v => v === 2).length}` : "";
+  });
+  const r = result();
+  $("#rbox").className = "rbox " + r.cls;
+  $("#rbox").innerHTML = `<p class="rk">Ölçütlere göre</p><p class="rt">${esc(r.t)}</p><p>${esc(r.s)}</p><p class="tally">${esc(r.tally)}</p>`;
+  buildNote();
+}
+
+/* ---------- Olaylar ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, a");
+  if (!b) return;
+  if (b.dataset.go) { openCard(b.dataset.go); return; }
+  if (b.dataset.lvl) { setLevel(+b.dataset.lvl); if (b.closest("#steps")) go("#akis"); return; }
+  if (b.dataset.fil) {
+    S.f.tag = b.dataset.fil;
+    $$("[data-fil]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    applyFilter(); return;
+  }
+  const v = b.dataset.v === "na" || b.dataset.v === "var" || b.dataset.v === "yok" || b.dataset.v === "bel" ? b.dataset.v : +b.dataset.v;
+  if (b.dataset.sc) {
+    const id = b.dataset.sc, on = b.getAttribute("aria-pressed") === "true";
+    if (on) delete S.sc[id]; else S.sc[id] = v;
+    $$(`[data-sc="${id}"]`).forEach(x => x.setAttribute("aria-pressed", String(!on && x === b)));
+    update(); return;
+  }
+  if (b.dataset.it) {
+    const k = b.dataset.it, on = b.getAttribute("aria-pressed") === "true";
+    if (on) delete S.it[k]; else S.it[k] = v;
+    $$(`[data-it="${k}"]`).forEach(x => x.setAttribute("aria-pressed", String(!on && x === b)));
+    update(); return;
+  }
+  if (b.dataset.cr) {
+    const k = b.dataset.cr, on = b.getAttribute("aria-pressed") === "true";
+    if (on) delete S.cr[k]; else S.cr[k] = v;
+    $$(`[data-cr="${k}"]`).forEach(x => x.setAttribute("aria-pressed", String(!on && x === b)));
+    update(); return;
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.nt) { S.nt[t.dataset.nt] = t.value; buildNote(); return; }
+  if (t.closest && (t.closest(".spec") || t.closest("#not"))) buildNote();
+});
+document.addEventListener("change", e => { if (e.target.closest && (e.target.closest(".spec") || e.target.closest("#not"))) update(); });
+
+$("#copy").addEventListener("click", async () => {
+  const ta = $("#out"), st = $("#cstat");
+  try { await navigator.clipboard.writeText(ta.value); st.textContent = "Not kopyalandı."; }
+  catch (err) {
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    st.textContent = ok ? "Not kopyalandı." : "Metin seçildi; kopyalamak için Ctrl+C (telefonda uzun basın).";
+  }
+});
+let resetArm = 0;
+$("#reset").addEventListener("click", () => {
+  const b = $("#reset");
+  if (Date.now() - resetArm > 4000) { resetArm = Date.now(); b.textContent = "Emin misiniz? Yeniden basın"; setTimeout(() => { b.textContent = "Tüm kayıtları sıfırla"; }, 4000); return; }
+  resetArm = 0; b.textContent = "Tüm kayıtları sıfırla";
+  S.sc = {}; S.nt = {}; S.it = {}; S.cr = {};
+  $$("[aria-pressed][data-sc],[aria-pressed][data-it],[aria-pressed][data-cr]").forEach(x => x.setAttribute("aria-pressed", "false"));
+  $$("[data-nt]").forEach(x => { x.value = ""; });
+  $$(".spec select, #not select").forEach(x => { x.value = ""; });
+  $$(".spec input[type=text], #m-yil, #m-ay, #m-esl, #m-ek").forEach(x => { x.value = ""; });
+  $("#sp-kat").checked = false;
+  $("#cstat").textContent = "Kayıtlar sıfırlandı.";
+  update();
+});
+
+/* ---------- Başlat ---------- */
+const td = new Date();
+$("#m-tar").value = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, "0")}-${String(td.getDate()).padStart(2, "0")}`;
+applyFilter();
+renderFlow();
+drawFlow();
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("k-") && byId[h.slice(2)]) openCard(h.slice(2));
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+}
+
+</script>
+</body>
+</html>
