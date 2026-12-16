@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gelişim öyküsü aracı</title>
+<meta name="claude:search" content="Çocuk psikiyatrisi muayenesinde gelişim öyküsünü adım adım kaydeden etkileşimli form. Hekim gelişim basamaklarının kazanılma aylarını, beceri kaybını ve okul öyküsünü girer; araç gecikmeleri alanlara ayırıp örüntüyü yorumlar ve epikriz metni üretir. Sade, mavi tonlu, telefon dostu bir klinik karar destek aracı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F5; --paper:#FFFFFF; --ink:#1D2833; --muted:#5A6774; --line:#CFD9E1;
+  --accent:#2C5D7C; --accent-soft:#DDE9F1; --met:#2E7D5B; --met-soft:#DDF0E6;
+  --warn:#9A6212; --warn-soft:#F7EBD6; --sev:#962D2D; --sev-soft:#F5DEDC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121820; --paper:#1A222B; --ink:#E3EAF0; --muted:#9AA9B6; --line:#2E3B47;
+    --accent:#7FB3D3; --accent-soft:#1E2E3B; --met:#6CC59A; --met-soft:#173328;
+    --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121820; --paper:#1A222B; --ink:#E3EAF0; --muted:#9AA9B6; --line:#2E3B47;
+  --accent:#7FB3D3; --accent-soft:#1E2E3B; --met:#6CC59A; --met-soft:#173328;
+  --warn:#E0B060; --warn-soft:#3A2E17; --sev:#E58A84; --sev-soft:#3B1F1E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:20px 16px 150px}
+header h1{font-size:1.65rem;line-height:1.2;margin:8px 0 6px;letter-spacing:-0.01em}
+header p{color:var(--muted);margin:0 0 4px;max-width:62ch}
+section{margin-top:28px}
+.step{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--paper);
+  display:grid;place-items:center;font-weight:700;font-size:.95rem;transform:translateY(5px)}
+.step h2{font-size:1.2rem;margin:0}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 12px 42px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.switch{display:flex;align-items:center;gap:12px;margin-top:14px;font:inherit;font-size:.95rem;font-weight:700;
+  color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer}
+.switch .track{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.switch[aria-pressed="true"] .track{background:var(--accent)}
+.switch[aria-pressed="true"] .track::after{transform:translateX(18px)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:.9rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 12px;border-radius:999px;cursor:pointer;min-height:42px;text-align:left}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.frow{padding:14px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow h3{margin:0 0 6px;font-size:1rem}
+.ghint{font-size:.87rem;color:var(--muted);margin:-2px 0 10px}
+body.noguide .ghint{display:none}
+.inline{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inline label{font-weight:700;font-size:.95rem}
+input[type=number]{font:inherit;width:5.5em;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.small{font-size:.87rem;color:var(--muted)}
+.tip{margin:0 0 0 42px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:.9rem;margin-bottom:12px}
+body.noguide .tip{display:none}
+
+/* milestone rows */
+.ms{padding:14px;border-top:1px solid var(--line)}
+.ms:first-child{border-top:0}
+.mshead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mshead h3{margin:0;font-size:1rem}
+.dom{font-size:.75rem;font-weight:700;color:var(--muted);margin-left:6px}
+.st{flex:none;font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.st.ok{background:var(--met-soft);color:var(--met)}
+.st.late{background:var(--warn-soft);color:var(--warn)}
+.st.bad{background:var(--sev-soft);color:var(--sev)}
+.msrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.when{display:flex;gap:8px;align-items:center}
+.when[hidden]{display:none}
+.when span{font-size:.9rem}
+
+.out{padding:16px}
+.out h3{font-size:1rem;margin:16px 0 6px}
+.out h3:first-child{margin-top:0}
+.pat{font-size:1.1rem;font-weight:700}
+.flag{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.94rem;border-left:4px solid}
+.flag.w{background:var(--warn-soft);border-color:var(--warn)}
+.flag.s{background:var(--sev-soft);border-color:var(--sev)}
+.flag.i{background:var(--accent-soft);border-color:var(--accent)}
+.flag.ok{background:var(--met-soft);border-color:var(--met)}
+.next{margin:6px 0 0;padding-left:20px}
+.next li{margin:4px 0}
+textarea{display:block;width:calc(100% - 32px);margin:0 16px;min-height:200px;font:inherit;font-size:.93rem;line-height:1.55;
+  padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px 16px}
+.btn{font:inherit;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar-tags{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.bt{font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
+.bt.ok{background:var(--met-soft);color:var(--met)}
+.bt.late{background:var(--warn-soft);color:var(--warn)}
+.bt.bad{background:var(--sev-soft);color:var(--sev)}
+.bar a{font-weight:700;color:var(--accent);text-decoration:none;font-size:.92rem;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .bar,.actions,.switch,.seg button:not([aria-pressed="true"]),.tip{display:none!important}
+  body{background:#fff;color:#000} main{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Gelişim öyküsü aracı</h1>
+  <p>Görüşme sırasında gelişim basamaklarını ve okul öyküsünü adım adım kaydeder. Gecikmeleri alanlara göre ayırır, örüntüyü yorumlar ve sonraki değerlendirme adımını önerir. Sonunda epikrize aktarılabilecek bir öykü metni oluşur.</p>
+  <p class="small">Hasta kimliği istenmez, girilen hiçbir veri kaydedilmez.</p>
+  <button type="button" class="switch" id="guideSw" aria-pressed="true"><span class="track" aria-hidden="true"></span>Yönlendirmeleri göster</button>
+  <noscript><div class="flag s" style="margin-top:14px">Bu görüntüleyici aracın çalışması için gereken JavaScript'i çalıştırmıyor. Dosyayı Chrome gibi bir tarayıcıda açın ya da aracın linkini kullanın.</div></noscript>
+</header>
+
+<section>
+  <div class="step"><span class="n">1</span><h2>Yaş ve bilgi veren</h2></div>
+  <div class="panel">
+    <div class="frow"><div class="inline">
+      <label for="ageY">Yıl</label><input type="number" id="ageY" min="0" max="18" inputmode="numeric">
+      <label for="ageM">Ay</label><input type="number" id="ageM" min="0" max="11" inputmode="numeric">
+    </div></div>
+    <div class="frow">
+      <h3>Öyküyü veren</h3>
+      <div class="seg" id="inf">
+        <button type="button" data-v="anne" aria-pressed="false">Anne</button>
+        <button type="button" data-v="baba" aria-pressed="false">Baba</button>
+        <button type="button" data-v="ebeveyn" aria-pressed="false">Anne ve baba</button>
+        <button type="button" data-v="diger" aria-pressed="false">Diğer bakım veren</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">2</span><h2>Gelişim basamakları</h2></div>
+  <p class="hint">Her basamak için kazanılıp kazanılmadığını ve kaç aylıkken kazanıldığını girin. Gecikme eşiği, çoğu çocuğun o basamağı kazanmış olduğu yaştır.</p>
+  <p class="tip">Hatırlamayı kolaylaştıran sorular: "Kardeşi bunu kaç yaşında yapıyordu?", "İlk doğum gününde yürüyor muydu?", "18 ay aşısına götürdüğünüzde konuşuyor muydu?". Fotoğraf ve videolar da yardımcı olur.</p>
+  <div class="panel" id="msPanel"></div>
+</section>
+
+<section>
+  <div class="step"><span class="n">3</span><h2>Beceri kaybı</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Daha önce kazanıp sonra kaybettiği bir beceri oldu mu?</h3>
+      <p class="ghint">Örneğin kullandığı kelimeleri kullanmamaya başlama, adına dönmeyi bırakma, oyundan çekilme, kuru kalırken yeniden altını ıslatma.</p>
+      <div class="seg" id="reg">
+        <button type="button" data-v="no" aria-pressed="false">Yok</button>
+        <button type="button" data-v="yes" aria-pressed="false">Var</button>
+        <button type="button" data-v="unk" aria-pressed="false">Emin değil</button>
+      </div>
+    </div>
+    <div id="regBox" hidden>
+      <div class="frow">
+        <h3>Hangi alanda?</h3>
+        <div class="seg" id="regDom"></div>
+      </div>
+      <div class="frow">
+        <div class="inline"><label for="regAge">Kaç aylıkken başladı?</label><input type="number" id="regAge" min="0" max="216" inputmode="numeric"></div>
+      </div>
+      <div class="frow">
+        <h3>Kaybın öncesinde</h3>
+        <div class="seg" id="regCtx"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="step"><span class="n">4</span><h2>Okul ve öğrenme</h2></div>
+  <div class="panel">
+    <div class="frow">
+      <h3>Eğitim durumu</h3>
+      <div class="seg" id="edu">
+        <button type="button" data-v="none" aria-pressed="false">Okula başlamadı</button>
+        <button type="button" data-v="pre" aria-pressed="false">Kreş ya da anaokulu</button>
+        <button type="button" data-v="sch" aria-pressed="false">İlkokul ve üstü</button>
+      </div>
+    </div>
+    <div id="preBox" hidden>
+      <div class="frow">
+        <h3>Okula uyum</h3>
+        <div class="seg" id="preAdj">
+          <button type="button" data-v="ok" aria-pressed="false">İyi</button>
+          <button type="button" data-v="hard" aria-pressed="false">Güçlük var</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Öğretmenin dile getirdiği sorunlar</h3>
+        <div class="seg" id="preObs"></div>
+      </div>
+    </div>
+    <div id="schBox" hidden>
+      <div class="frow"><div class="inline">
+        <label for="grade">Kaçıncı sınıf?</label><input type="number" id="grade" min="1" max="12" inputmode="numeric">
+      </div></div>
+      <div class="frow">
+        <h3>Sınıf tekrarı</h3>
+        <div class="seg" id="rep">
+          <button type="button" data-v="no" aria-pressed="false">Yok</button>
+          <button type="button" data-v="yes" aria-pressed="false">Var</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Okuma-yazmayı ne zaman söktü?</h3>
+        <p class="ghint">Türkiye'de çoğu çocuk 1. sınıfın ilk döneminde, en geç dönem sonunda okumayı söker.</p>
+        <div class="seg" id="sok">
+          <button type="button" data-v="1a" aria-pressed="false">1. sınıf 1. dönem</button>
+          <button type="button" data-v="1b" aria-pressed="false">1. sınıf 2. dönem</button>
+          <button type="button" data-v="2" aria-pressed="false">2. sınıf ya da sonra</button>
+          <button type="button" data-v="not" aria-pressed="false">Henüz sökmedi</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Şu anki okuma</h3>
+        <div class="seg" id="read">
+          <button type="button" data-v="0" aria-pressed="false">Sınıf düzeyinde</button>
+          <button type="button" data-v="1" aria-pressed="false">Yavaş ya da hatalı</button>
+          <button type="button" data-v="2" aria-pressed="false">Çok geride</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Okuduğunu anlama</h3>
+        <div class="seg" id="comp">
+          <button type="button" data-v="0" aria-pressed="false">İyi</button>
+          <button type="button" data-v="1" aria-pressed="false">Zayıf</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Yazma</h3>
+        <p class="ghint">Gözlenenleri işaretleyin; yoksa boş bırakın.</p>
+        <div class="seg" id="write"></div>
+      </div>
+      <div class="frow">
+        <h3>Matematik</h3>
+        <div class="seg" id="math">
+          <button type="button" data-v="0" aria-pressed="false">Sınıf düzeyinde</button>
+          <button type="button" data-v="1" aria-pressed="false">Geride</button>
+          <button type="button" data-v="2" aria-pressed="false">Çok geride</button>
+        </div>
+      </div>
+      <div class="frow">
+        <h3>Aldığı destek</h3>
+        <div class="seg" id="sup"></div>
+      </div>
+      <div class="frow">
+        <h3>Öğretmenin gözlemleri</h3>
+        <div class="seg" id="schObs"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result">
+  <div class="step"><span class="n">5</span><h2>Değerlendirme</h2></div>
+  <div class="panel">
+    <div class="out" id="out"></div>
+    <textarea id="epi" aria-label="Öykü metni"></textarea>
+    <div class="actions">
+      <button class="btn" type="button" id="copy">Metni kopyala</button>
+      <button class="btn ghost" type="button" id="print">Yazdır</button>
+      <button class="btn ghost" type="button" id="reset">Formu temizle</button>
+    </div>
+  </div>
+  <p class="note">Klinik karar desteği içindir. Gecikme eşikleri yaygın gelişim kaynaklarına dayanan yaklaşık değerlerdir; çocuklar arasında doğal farklılık vardır. Ebeveyn bildirimi hatırlama yanlılığı taşıyabilir.</p>
+</section>
+</main>
+
+<div class="bar" role="status" aria-live="polite">
+  <div class="bar-in"><div class="bar-tags" id="bTags"></div><a href="#result">Sonuç</a></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const tl=x=>x.toLocaleLowerCase("tr");
+const DOMN={motor:"Motor",dil:"Dil",sos:"Sosyal iletişim",oz:"Tuvalet"};
+const MS=[
+ {k:"otur",d:"motor",t:"Desteksiz oturma",typ:"6–7 ay",flag:9},
+ {k:"yuru",d:"motor",t:"Desteksiz yürüme",typ:"12 ay civarı",flag:18},
+ {k:"isim",d:"sos",t:"Adına dönme",typ:"9 ay civarı",flag:12,h:"Seslenildiğinde tutarlı biçimde dönüp bakma."},
+ {k:"isaret",d:"sos",t:"İlgisini paylaşmak için işaret etme",typ:"12 ay civarı",flag:16,h:"İstediğini almak için değil, gördüğü bir şeyi göstermek için işaret etme (ortak dikkat)."},
+ {k:"kelime",d:"dil",t:"Anlamlı ilk kelime",typ:"12 ay civarı",flag:16,h:"'Anne', 'baba' dışında bir nesne ya da kişi için tutarlı kullanılan kelime."},
+ {k:"iki",d:"dil",t:"İki kelime birleştirme",typ:"18–24 ay",flag:24,h:"Örnek: 'anne gel', 'su ver'. Ezber kalıplar sayılmaz."},
+ {k:"cumle",d:"dil",t:"Üç kelime ve üzeri cümle",typ:"30–36 ay",flag:36},
+ {k:"gunduz",d:"oz",t:"Gündüz tuvalet kontrolü",typ:"2–3 yaş",flag:48},
+ {k:"gece",d:"oz",t:"Gece kuru kalma",typ:"3–5 yaş",flag:60,h:"5 yaştan sonra ayda birkaç kez ve üzeri ıslatma enürezis lehinedir."}
+];
+const REGD=[["dil","Dil"],["sos","Sosyal etkileşim"],["oyun","Oyun"],["motor","Motor"],["tuv","Tuvalet kontrolü"]];
+const REGC=[["hst","Ateşli hastalık ya da nöbet"],["kar","Kardeş doğumu"],["ayr","Taşınma, ayrılık ya da kayıp"],["ekr","Ekran süresinde belirgin artış"],["yok","Belirgin bir olay yok"]];
+const PREO=[["konus","Konuşması yaşıtlarından geride"],["arkadas","Arkadaşlarıyla oynamıyor"],["kural","Kurallara uymakta zorlanıyor"],["dikkat","Dikkat dağınık, yerinde durmuyor"],["ofke","Öfke nöbetleri"],["ayrilma","Ayrılırken zorlanıyor"],["kavram","Renk, sayı gibi kavramlarda geride"]];
+const WRI=[["yazim","Çok yazım hatası"],["ters","Harfleri karıştırma ya da ters yazma"],["yavas","Çok yavaş yazma"],["okunak","Okunaksız el yazısı"]];
+const SUP=[["ram","RAM raporu"],["bep","Kaynaştırma ya da BEP"],["destek","Destek eğitim odası"],["kurum","Özel eğitim kurumu"]];
+const SCHO=[["dikkat","Dikkat dağınıklığı"],["hareket","Yerinde duramama"],["akran","Akranlarla sorun"],["icine","İçine kapanıklık"],["red","Okula gitmek istememe"],["genel","Genel olarak sınıf düzeyinin altında"]];
+
+const S={inf:null,reg:null,edu:null,preAdj:null,rep:null,sok:null,read:null,comp:null,math:null,ms:{},
+  regDom:new Set(),regCtx:new Set(),preObs:new Set(),write:new Set(),sup:new Set(),schObs:new Set()};
+
+function setGuide(on){$("guideSw").setAttribute("aria-pressed",on?"true":"false");document.body.classList.toggle("noguide",!on);
+  try{localStorage.setItem("goGuide",on?"1":"0");}catch(e){}}
+let gOn=true;try{if(localStorage.getItem("goGuide")==="0")gOn=false;}catch(e){}
+setGuide(gOn);
+$("guideSw").onclick=()=>setGuide($("guideSw").getAttribute("aria-pressed")!=="true");
+
+function single(id,key){
+  const g=$(id);
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,same=S[key]===v;S[key]=same?null:v;
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",(!same&&x===b)?"true":"false"));
+    update();
+  });
+}
+function chips(id,list,set){
+  list.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k)?"true":"false");update();};
+    $(id).appendChild(b);});
+}
+["inf","reg","edu","preAdj","rep","sok","read","comp","math"].forEach(k=>single(k,k));
+chips("regDom",REGD,S.regDom);chips("regCtx",REGC,S.regCtx);chips("preObs",PREO,S.preObs);
+chips("write",WRI,S.write);chips("sup",SUP,S.sup);chips("schObs",SCHO,S.schObs);
+
+/* milestones */
+MS.forEach(m=>{
+  const d=document.createElement("div");d.className="ms";
+  d.innerHTML=`<div class="mshead"><h3>${m.t}<span class="dom">${DOMN[m.d]}</span></h3><span class="st" id="st_${m.k}"></span></div>
+   <p class="ghint" style="margin:4px 0 0">Beklenen: ${m.typ}. Gecikme işareti: ${m.flag} aydan sonra.${m.h?" "+m.h:""}</p>
+   <div class="msrow"><div class="seg" id="sg_${m.k}">
+     <button type="button" data-v="yes" aria-pressed="false">Kazandı</button>
+     <button type="button" data-v="no" aria-pressed="false">Henüz yok</button>
+     <button type="button" data-v="unk" aria-pressed="false">Hatırlanmıyor</button>
+   </div>
+   <div class="when" id="wh_${m.k}" hidden><input type="number" id="mo_${m.k}" min="0" max="216" inputmode="numeric" aria-label="${m.t} kaç aylıkken"><span>aylıkken</span></div></div>`;
+  $("msPanel").appendChild(d);
+  d.querySelectorAll(`#sg_${m.k} button`).forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v,same=S.ms[m.k]===v;S.ms[m.k]=same?null:v;
+    d.querySelectorAll(`#sg_${m.k} button`).forEach(x=>x.setAttribute("aria-pressed",(!same&&x===b)?"true":"false"));
+    update();
+  });
+  $("mo_"+m.k).oninput=update;
+});
+const NUMS=["ageY","ageM","regAge","grade",...MS.map(m=>"mo_"+m.k)];
+["ageY","ageM","regAge","grade"].forEach(id=>$(id).oninput=update);
+
+function ageMonths(){const y=parseFloat($("ageY").value),m=parseFloat($("ageM").value);
+  if(isNaN(y)&&isNaN(m))return NaN;return (isNaN(y)?0:y)*12+(isNaN(m)?0:m);}
+function ageText(am){const y=Math.floor(am/12),m=Math.round(am%12);return y?(m?`${y} yaş ${m} aylık`:`${y} yaşındaki`):`${m} aylık`;}
+function msStatus(m,am){
+  const s=S.ms[m.k];
+  if(!s)return {c:"",t:""};
+  if(s==="unk")return {c:"",t:"Bilinmiyor"};
+  if(s==="yes"){
+    const v=parseFloat($("mo_"+m.k).value);
+    if(isNaN(v))return {c:"",t:"Kazandı"};
+    if(!isNaN(am)&&v>am)return {c:"late",t:"Yaştan büyük",err:1};
+    return v>m.flag?{c:"late",t:"Geç kazanılmış",late:1,v}:{c:"ok",t:"Zamanında",v};
+  }
+  if(isNaN(am))return {c:"",t:"Yaşı girin"};
+  return am>m.flag?{c:"bad",t:"Gecikme",late:1,miss:1}:{c:"",t:"Eşiğe gelmedi"};
+}
+
+function update(){
+  const am=ageMonths();
+  $("regBox").hidden=S.reg!=="yes";
+  $("preBox").hidden=S.edu!=="pre";$("schBox").hidden=S.edu!=="sch";
+  const R={};
+  MS.forEach(m=>{const st=msStatus(m,am);R[m.k]=st;
+    $("wh_"+m.k).hidden=S.ms[m.k]!=="yes";
+    const el=$("st_"+m.k);el.textContent=st.t;el.className="st "+st.c;});
+  const late=MS.filter(m=>R[m.k].late);
+  const dd=new Set(late.filter(m=>m.d!=="oz").map(m=>m.d));
+  const filled=MS.filter(m=>S.ms[m.k]).length;
+
+  const out=[];const H=t=>out.push(`<h3>${t}</h3>`);const F=(c,t)=>out.push(`<div class="flag ${c}">${t}</div>`);
+  const next=[];
+
+  /* pattern */
+  let pat="";
+  if(filled){
+    H("Gelişim örüntüsü");
+    if(!dd.size&&!late.length)pat="Gelişim basamakları zamanında";
+    else if(dd.size>=2&&dd.has("motor"))pat="Birden çok alanda gecikme";
+    else if(dd.has("sos"))pat="Sosyal iletişim basamaklarında gecikme";
+    else if(dd.has("dil"))pat="Dile özgü gecikme";
+    else if(dd.has("motor"))pat="Yalnızca motor gecikme";
+    else pat="Yalnızca tuvalet kontrolünde gecikme";
+    out.push(`<p class="pat">${pat}</p>`);
+    if(late.length)out.push(`<p class="small" style="margin:4px 0 0">${late.map(m=>`${m.t}: ${R[m.k].miss?"henüz kazanılmadı":R[m.k].v+" aylıkken"}`).join("; ")}</p>`);
+    if(dd.size>=2&&dd.has("motor")){
+      F("w","Motor ve diğer alanlarda birlikte gecikme global gelişim geriliğini düşündürür. Gelişim testi ve bilişsel düzey değerlendirmesi gerekir; etiyoloji için genetik ve metabolik inceleme, çocuk nörolojisi değerlendirmesi düşünülmeli.");
+      next.push("Zihinsel yetersizlik düzey aracı (Denver II ya da zekâ testiyle)");
+      next.push("Etiyoloji: genetik inceleme, çocuk nörolojisi");
+      if(dd.has("sos"))next.push("Otizm muayene aracı: sosyal iletişim basamakları da gecikmiş");
+    } else if(dd.has("sos")){
+      F("w","Adına dönme ya da ilgisini paylaşmak için işaret etmede gecikme otizm açısından önemli bir işarettir.");
+      next.push("Otizm muayene aracı");
+      if(dd.has("dil"))next.push("İşitme değerlendirmesi");
+    } else if(dd.has("dil")){
+      const caught=MS.filter(m=>m.d==="dil"&&S.ms[m.k]).every(m=>S.ms[m.k]==="yes")&&am>=60;
+      if(caught){
+        F("i","Geçmişte dile özgü gecikme var; dil basamakları sonradan kazanılmış. Güncel dil becerilerini değerlendirin. Erken dil gecikmesi, okul döneminde okuma güçlüğü için bir risk etkenidir.");
+        next.push("Güncel dil becerilerinin değerlendirilmesi");
+      } else {
+        F("i","Motor ve sosyal basamaklar zamanında, gecikme dile sınırlı. İşitme değerlendirmesi ve dil değerlendirmesi önerilir.");
+        next.push("Dil ve konuşma muayene aracı");next.push("İşitme değerlendirmesi");
+      }
+    } else if(dd.has("motor")){
+      F("i","Yalnızca motor basamaklarda gecikme: kas tonusu, nöromotor muayene ve gerekirse çocuk nörolojisi ya da fizik tedavi değerlendirmesi.");
+      next.push("Çocuk nörolojisi ya da fizik tedavi değerlendirmesi");
+    }
+    if(R.gunduz.late&&!(dd.size>=2))
+      F("i","Gündüz tuvalet kontrolü gecikmiş: kabızlık, idrar yolu sorunları ve tuvalet eğitimi süreci sorgulanmalı.");
+    if(R.gece.late)F("i","5 yaştan sonra gece kuru kalamama: birincil enürezis nokturna açısından değerlendirin.");
+    MS.filter(m=>R[m.k].err).forEach(m=>F("w",`${m.t}: girilen ay çocuğun yaşından büyük.`));
+    if(MS.filter(m=>S.ms[m.k]==="unk").length>=3)F("i","Birçok basamak hatırlanmıyor. Kardeşle karşılaştırma, fotoğraf ve videolar ya da başka bir aile üyesi hatırlamaya yardımcı olabilir.");
+  }
+
+  /* regression */
+  let regTxt="";
+  if(S.reg){
+    H("Beceri kaybı");
+    if(S.reg==="no"){out.push(`<p>Beceri kaybı tarif edilmiyor.</p>`);regTxt="Beceri kaybı tarif edilmemektedir.";}
+    else if(S.reg==="unk"){F("i","Ailenin emin olmadığı bir kayıp varsa ayrıntılı sorun: hangi kelimeleri kullanıyordu, ne zaman bıraktı, videolarda görülüyor mu?");regTxt="Beceri kaybı açısından aile emin değildir.";}
+    else{
+      const ra=parseFloat($("regAge").value);const dom=REGD.filter(([k])=>S.regDom.has(k));
+      F("s","Beceri kaybı her yaşta ayrıntılı değerlendirme gerektiren bir kırmızı bayraktır.");
+      const ds=S.regDom.has("dil")||S.regDom.has("sos")||S.regDom.has("oyun");
+      if(ds&&(isNaN(ra)||ra<=36))F("w","3 yaş öncesinde dil, sosyal etkileşim ya da oyunda kayıp otizmde görülen gerileme örüntüsünü düşündürür. Otizm değerlendirmesi, işitme değerlendirmesi ve gerekirse EEG.");
+      if(S.regDom.has("dil")&&ra>36)F("s","3 yaştan sonra dil kaybı: Landau-Kleffner sendromu ve epileptik ensefalopati açısından uyku EEG'si; dezintegratif bozukluk ve nörodejeneratif hastalıklar ayırıcı tanıda.");
+      if(S.regDom.has("motor"))F("s","Motor beceri kaybı: nörodejeneratif ya da metabolik hastalık açısından çocuk nörolojisi değerlendirmesi geciktirilmemeli.");
+      if(S.regDom.has("tuv")&&S.regDom.size===1)F("i","Yalnızca tuvalet kontrolünde kayıp (ikincil enürezis) çoğunlukla psikososyal etkenlerle ilişkilidir; idrar yolu enfeksiyonu, kabızlık ve diyabet dışlanmalı.");
+      if(S.regCtx.has("hst"))F("w","Kaybın ateşli hastalık ya da nöbet sonrasında başlaması nörolojik bir nedeni düşündürür; EEG ve çocuk nörolojisi.");
+      if(ds){if(!next.includes("Otizm muayene aracı"))next.unshift("Otizm muayene aracı");next.push("İşitme değerlendirmesi");next.push("Gerekirse EEG");}
+      if(S.regDom.has("motor")||S.regCtx.has("hst")||(S.regDom.has("dil")&&ra>36))next.unshift("Çocuk nörolojisi (öncelikli)");
+      const ctx=REGC.filter(([k])=>S.regCtx.has(k)&&k!=="yok").map(([,t])=>tl(t));
+      const jn=a=>a.length>1?a.slice(0,-1).join(", ")+" ve "+a[a.length-1]:a[0];
+      const dn=dom.map(([,t])=>tl(t));
+      const ctxT=ctx.length?`; öncesinde ${jn(ctx)} öyküsü vardır`:S.regCtx.has("yok")?"; öncesinde belirgin bir tetikleyici tarif edilmemektedir":"";
+      regTxt=`${dn.length?jn(dn)+(dn.length>1?" alanlarında":" alanında"):""}${!isNaN(ra)?` ${ra} aylıkken başlayan`:""} beceri kaybı tarif edilmektedir${ctxT}.`.trim();
+      regTxt=regTxt.charAt(0).toLocaleUpperCase("tr")+regTxt.slice(1);
+    }
+  }
+
+  /* school */
+  const sch=[];
+  if(S.edu==="pre"){
+    H("Okul öncesi");
+    if(S.preAdj==="hard")F("i","Okula uyum güçlüğü var.");
+    if(S.preObs.has("konus")&&!dd.has("dil"))F("i","Öğretmen konuşmayı geride buluyor; dil ve konuşma muayene aracıyla değerlendirin.");
+    if(S.preObs.has("arkadas"))F("w","Akranlarla oynamama sosyal iletişim açısından değerlendirilmeli.");
+    if(S.preObs.has("dikkat"))F("i","Dikkat dağınıklığı ve hareketlilik: okul öncesinde DEHB tanısı dikkatle konur; belirtilerin evde de olup olmadığını sorun.");
+    if(S.preObs.has("kavram"))F("i","Kavramlarda gerilik bilişsel gelişim açısından değerlendirilmeli; Denver II ya da AGTE ile.");
+    if(S.preObs.has("ayrilma"))F("i","Ayrılırken zorlanma: ayrılık kaygısı açısından değerlendirin.");
+    if(S.preObs.has("konus")&&!next.includes("Dil ve konuşma muayene aracı"))next.push("Dil ve konuşma muayene aracı");
+    if(S.preObs.has("arkadas")&&!next.some(x=>x.startsWith("Otizm")))next.push("Otizm muayene aracı");
+    if(S.preAdj)sch.push(`Okul öncesi eğitime devam etmekte olup okula uyumu ${S.preAdj==="ok"?"iyidir":"güçtür"}.`);
+    const po=PREO.filter(([k])=>S.preObs.has(k)).map(([,t])=>tl(t));
+    if(po.length)sch.push(`Öğretmen gözlemleri: ${po.join(", ")}.`);
+  }
+  if(S.edu==="sch"){
+    H("Okul ve öğrenme");
+    const g=parseFloat($("grade").value);
+    const readLate=S.sok==="2"||(S.sok==="not"&&(isNaN(g)||g>=2));
+    const readBeh=S.read==="1"||S.read==="2";
+    const mathBeh=S.math==="1"||S.math==="2";
+    const wr=S.write.size>0;
+    const genLow=S.schObs.has("genel")||(dd.size>=2&&dd.has("motor"));
+    const acad=readLate||readBeh||mathBeh||wr;
+    if(S.sok==="not"&&g===1)F("i","1. sınıfta okuma süreci henüz sürüyor olabilir; dönem sonunda yeniden değerlendirin.");
+    if(acad&&genLow){
+      F("w","Akademik güçlüklerle birlikte genel bir gerilik ya da erken gelişimde birden çok alanda gecikme var. Önce bilişsel düzey değerlendirilmeli; zihinsel yetersizlik varsa güçlükler bununla açıklanır.");
+      next.push("Zekâ testi ve WISC-IV yorumlama aracı");next.push("Zihinsel yetersizlik düzey aracı");
+    } else if(acad){
+      const areas=[];if(readLate||readBeh||S.comp==="1")areas.push("okuma");if(wr)areas.push("yazma");if(mathBeh)areas.push("matematik");
+      F("w",`Genel gelişim geriliği öyküsü olmayan bir çocukta ${areas.join(", ")} alanında güçlük: özgül öğrenme güçlüğü açısından değerlendirin.`);
+      next.push("ÖÖG bataryası");next.push("Zekâ testi (bilişsel düzeyin normal olduğunu göstermek için)");
+      if(dd.has("dil"))F("i","Erken dil gecikmesi öyküsü okuma güçlüğü riskini artırır; dil temelli bir öğrenme güçlüğü olabilir.");
+    } else if(S.read==="0"&&S.math==="0")F("ok","Okuma ve matematik sınıf düzeyinde.");
+    if(S.comp==="1"&&S.read==="0")F("i","Akıcı okuduğu hâlde anlamada zayıflık: dil anlama ve sözel beceriler değerlendirilmeli.");
+    if(S.schObs.has("dikkat")||S.schObs.has("hareket")){F("i","Dikkat dağınıklığı ya da yerinde duramama: DEHB açısından aile ve öğretmen ölçekleriyle değerlendirin. Öğrenme güçlüğüne ikincil dikkat sorunlarını da düşünün.");next.push("DEHB değerlendirmesi (aile ve öğretmen ölçekleri)");}
+    if(S.schObs.has("red"))F("i","Okula gitmek istememe: kaygı, akran zorbalığı ve öğrenme güçlüğüne ikincil kaçınma açısından sorun.");
+    if(S.schObs.has("akran")||S.schObs.has("icine"))F("i","Akran ilişkilerinde sorun ya da içine kapanıklık: sosyal iletişim, kaygı ve duygudurum açısından değerlendirin.");
+    if(S.rep==="yes")F("i","Sınıf tekrarı var: nedenini ve tekrar sonrası ilerlemeyi sorun.");
+    if(S.sup.size&&acad)F("i","Destek almasına rağmen güçlük sürüyor; desteğin içeriğini ve sıklığını sorun.");
+    /* text */
+    if(!isNaN(g))sch.push(`${g}. sınıfa devam etmektedir${S.rep==="yes"?"; sınıf tekrarı vardır":S.rep==="no"?", sınıf tekrarı yoktur":""}.`);
+    else if(S.rep)sch.push(S.rep==="yes"?"Sınıf tekrarı vardır.":"Sınıf tekrarı yoktur.");
+    const sokT={"1a":"1. sınıfın ilk döneminde","1b":"1. sınıfın ikinci döneminde","2":"2. sınıfta ya da sonrasında"}[S.sok];
+    if(sokT)sch.push(`Okuma-yazmayı ${sokT} sökmüştür.`);else if(S.sok==="not")sch.push("Okuma-yazmayı henüz sökmemiştir.");
+    const rd=[];if(S.read)rd.push(`okuma ${["sınıf düzeyinde","yavaş ve hatalı","sınıf düzeyinin belirgin gerisinde"][+S.read]}`);
+    if(S.comp)rd.push(`okuduğunu anlama ${S.comp==="0"?"iyi":"zayıf"}`);
+    if(S.math)rd.push(`matematik ${["sınıf düzeyinde","sınıf düzeyinin gerisinde","sınıf düzeyinin belirgin gerisinde"][+S.math]}`);
+    if(rd.length)sch.push(`Şu anki akademik durum: ${rd.join("; ")}.`);
+    const w=WRI.filter(([k])=>S.write.has(k)).map(([,t])=>tl(t));
+    if(w.length)sch.push(`Yazmada ${w.join(", ")} dikkati çekmektedir.`);
+    const sp=SUP.filter(([k])=>S.sup.has(k)).map(([,t])=>t.replace("Kaynaştırma ya da BEP","kaynaştırma/BEP").replace("Destek eğitim odası","destek eğitim odası").replace("Özel eğitim kurumu","özel eğitim kurumu"));
+    if(sp.length)sch.push(`Aldığı destek: ${sp.join(", ")}.`);
+    const so=SCHO.filter(([k])=>S.schObs.has(k)).map(([,t])=>tl(t));
+    if(so.length)sch.push(`Öğretmen gözlemleri: ${so.join(", ")}.`);
+  }
+  if(S.edu==="none"&&!isNaN(am)&&am>=72)F("w","Okul çağında olup okula başlamamış: nedenini sorun.");
+
+  /* next steps */
+  const nx=[...new Set(next)];
+  if(nx.length){H("Önerilen sonraki adımlar");out.push(`<ol class="next">${nx.map(x=>`<li>${x}</li>`).join("")}</ol>`);}
+  if(!out.length)out.push(`<p class="small">Bilgileri girdikçe değerlendirme burada oluşur.</p>`);
+  $("out").innerHTML=out.join("");
+
+  /* bar */
+  const dc=d=>{const ms=MS.filter(m=>m.d===d&&S.ms[m.k]);if(!ms.length)return"";return ms.some(m=>R[m.k].miss)?"bad":ms.some(m=>R[m.k].late)?"late":"ok";};
+  $("bTags").innerHTML=["motor","dil","sos","oz"].map(d=>`<span class="bt ${dc(d)}">${DOMN[d]}</span>`).join("")+
+    (S.reg?`<span class="bt ${S.reg==="yes"?"bad":S.reg==="no"?"ok":"late"}">Kayıp</span>`:"");
+
+  $("epi").value=epikriz(am,R,pat,regTxt,sch);
+}
+
+function epikriz(am,R,pat,regTxt,sch){
+  const p=[];
+  const has=MS.some(m=>S.ms[m.k])||S.reg||sch.length;
+  if(!has)return"";
+  const inf={anne:"anneden",baba:"babadan",ebeveyn:"anne ve babadan",diger:"bakım verenden"}[S.inf];
+  if(!isNaN(am)||inf)p.push(`${!isNaN(am)?ageText(am)+" olgunun ":""}gelişim öyküsü${inf?" "+inf:""} alındı.`.replace(/^g/,"G"));
+  const parts=MS.filter(m=>S.ms[m.k]).map(m=>{
+    const s=S.ms[m.k],st=R[m.k];
+    if(s==="unk")return `${tl(m.t)} hatırlanmıyor`;
+    if(s==="no")return `${tl(m.t)} henüz kazanılmamış${st.miss?" (gecikmiş)":""}`;
+    const v=parseFloat($("mo_"+m.k).value);
+    return isNaN(v)?`${tl(m.t)} kazanılmış (zamanı hatırlanmıyor)`:`${tl(m.t)} ${v} aylıkken${st.late&&!st.err?" (gecikmiş)":""}`;
+  });
+  if(parts.length){let t=`Gelişim basamaklarında ${parts.join(", ")}.`;p.push(t);}
+  if(pat)p.push(pat==="Gelişim basamakları zamanında"?"Gelişim basamakları zamanında kazanılmıştır.":`Öykü ${tl(pat)} ile uyumludur.`);
+  if(regTxt)p.push(regTxt);
+  if(sch.length)p.push(...sch);
+  return p.join(" ");
+}
+
+$("copy").onclick=async()=>{const t=$("epi").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Kopyalandı";}
+  catch(e){$("epi").select();try{document.execCommand("copy");}catch(_){}$("copy").textContent="Metin seçildi";}
+  setTimeout(()=>$("copy").textContent="Metni kopyala",1600);};
+$("print").onclick=()=>window.print();
+$("reset").onclick=()=>{
+  ["inf","reg","edu","preAdj","rep","sok","read","comp","math"].forEach(k=>S[k]=null);S.ms={};
+  ["regDom","regCtx","preObs","write","sup","schObs"].forEach(k=>S[k].clear());
+  document.querySelectorAll('main [aria-pressed="true"]:not(#guideSw)').forEach(b=>b.setAttribute("aria-pressed","false"));
+  NUMS.forEach(id=>$(id).value="");update();window.scrollTo({top:0});};
+update();
+</script>
+</body>
+</html>
