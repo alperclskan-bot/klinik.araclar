@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#EEF1F3; --paper:#FFFFFF; --ink:#1C2630; --muted:#5A6672; --line:#CDD6DC;
-  --teal:#1F5F63; --teal-soft:#DCEBEA; --indigo:#3D4A8C; --indigo-soft:#E1E5F4; --clay:#8A4B2A; --clay-soft:#F3E4DA; --blue:#28477A; --blue-soft:#DFE7F4; --sky:#1B6896; --sky-soft:#DDEFF9;
+  --teal:#1F5F63; --teal-soft:#DCEBEA; --indigo:#3D4A8C; --indigo-soft:#E1E5F4; --clay:#8A4B2A; --clay-soft:#F3E4DA; --blue:#28477A; --blue-soft:#DFE7F4; --sky:#1B6896; --sky-soft:#DDEFF9; --plum:#6B3A6E; --plum-soft:#EFE3F0; --sea:#2C5D7C; --sea-soft:#DDE9F1;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -20,12 +20,12 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#11171C; --paper:#19222A; --ink:#E3E9EE; --muted:#98A5B0; --line:#2E3A44;
-    --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40; --sky:#7FC2EA; --sky-soft:#18303F;
+    --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40; --sky:#7FC2EA; --sky-soft:#18303F; --plum:#CFA2D2; --plum-soft:#33263A; --sea:#7FB3D3; --sea-soft:#1E2E3B;
   }
 }
 :root[data-theme="dark"]{
   --bg:#11171C; --paper:#19222A; --ink:#E3E9EE; --muted:#98A5B0; --line:#2E3A44;
-  --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40; --sky:#7FC2EA; --sky-soft:#18303F;
+  --teal:#6FB8BA; --teal-soft:#1E3436; --indigo:#9AA6E6; --indigo-soft:#252B45; --clay:#E0A27E; --clay-soft:#3A2A20; --blue:#8DADE3; --blue-soft:#1F2A40; --sky:#7FC2EA; --sky-soft:#18303F; --plum:#CFA2D2; --plum-soft:#33263A; --sea:#7FB3D3; --sea-soft:#1E2E3B;
 }
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -46,6 +46,8 @@ h1{font-size:1.7rem;line-height:1.2;margin:8px 0 8px;letter-spacing:-0.01em}
 .t-dil{--c:var(--clay);--soft:var(--clay-soft)}
 .t-dehb{--c:var(--blue);--soft:var(--blue-soft)}
 .t-rehber{--c:var(--sky);--soft:var(--sky-soft)}
+.t-wisc{--c:var(--plum);--soft:var(--plum-soft)}
+.t-gelisim{--c:var(--sea);--soft:var(--sea-soft)}
 .note{margin-top:28px;color:var(--muted);font-size:.86rem}
 .note p{margin:6px 0}
 </style>
@@ -54,6 +56,12 @@ h1{font-size:1.7rem;line-height:1.2;margin:8px 0 8px;letter-spacing:-0.01em}
 <main>
   <h1>Çocuk psikiyatrisi klinik araçları</h1>
   <p class="lead">Poliklinik ve sağlık kurulu değerlendirmeleri için karar destek araçları. Telefonda ve bilgisayarda çalışır; kurulum gerekmez.</p>
+
+  <a class="tool t-gelisim" href="gelisim-oykusu-araci.html">
+    <h2>Gelişim öyküsü aracı</h2>
+    <p>Gelişim basamakları, beceri kaybı ve okul öyküsü; gecikme örüntüsü, sonraki adım önerisi ve öykü metni.</p>
+    <div class="meta">Görüşme sırasında doldurulur</div>
+  </a>
 
   <a class="tool t-otizm" href="otizm.html">
     <h2>Otizm muayene aracı</h2>
@@ -71,6 +79,12 @@ h1{font-size:1.7rem;line-height:1.2;margin:8px 0 8px;letter-spacing:-0.01em}
     <h2>Zihinsel yetersizlik düzey aracı</h2>
     <p>Zekâ testi ve uyum işlevselliğine göre sınır, hafif, orta, ağır ve derin düzey ayrımı ve kurul epikrizi.</p>
     <div class="meta">ÇÖZGER değerlendirmeleri için</div>
+  </a>
+
+  <a class="tool t-wisc" href="wisc4.html">
+    <h2>WISC-IV yorumlama aracı</h2>
+    <p>Kayıt formundaki puanlardan profil yorumu: TÖZP'nin yorumlanabilirliği, güçlü ve zayıf alanlar, zihinsel yetersizlik ve ÖÖG açısından anlamı.</p>
+    <div class="meta">Zekâ testi raporları için</div>
   </a>
 
   <a class="tool t-dil" href="dil.html">
